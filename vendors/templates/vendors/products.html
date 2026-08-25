@@ -1,0 +1,130 @@
+{% extends 'vendors/_base.html' %}
+{% load store_extras %}
+
+{% block title %}Products | {{ vendor.shop_name }}{% endblock %}
+
+{% block dashboard %}
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+        <h2 class="font-display text-3xl">Products</h2>
+        <p class="mt-1 text-sm text-stone-500">{{ page_obj.paginator.count }} item{{ page_obj.paginator.count|pluralize }} in your shop</p>
+    </div>
+    <a href="{% url 'vendor_product_create' %}" class="btn-primary lg:hidden">Add product</a>
+</div>
+
+<!-- Filters -->
+<form method="get" class="mb-6 flex flex-wrap items-center gap-3">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search your products..."
+           class="min-w-[200px] flex-1 rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25">
+    <div class="flex flex-wrap gap-2">
+        <a href="{% url 'vendor_products' %}" class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition {% if not status %}bg-ink text-white{% else %}bg-sand text-stone-600 hover:bg-stone-200{% endif %}">All</a>
+        <a href="?status=live" class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition {% if status == 'live' %}bg-ink text-white{% else %}bg-sand text-stone-600 hover:bg-stone-200{% endif %}">Live</a>
+        <a href="?status=draft" class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition {% if status == 'draft' %}bg-ink text-white{% else %}bg-sand text-stone-600 hover:bg-stone-200{% endif %}">Drafts</a>
+        <a href="?status=sale" class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition {% if status == 'sale' %}bg-ink text-white{% else %}bg-sand text-stone-600 hover:bg-stone-200{% endif %}">On sale</a>
+        <a href="?status=out" class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition {% if status == 'out' %}bg-ink text-white{% else %}bg-sand text-stone-600 hover:bg-stone-200{% endif %}">Out of stock</a>
+    </div>
+</form>
+
+{% if products %}
+<div class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+    <div class="hidden grid-cols-12 gap-4 border-b border-stone-200 bg-sand/50 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500 lg:grid">
+        <span class="col-span-5">Product</span>
+        <span class="col-span-2">Price</span>
+        <span class="col-span-2">Stock</span>
+        <span class="col-span-1">Status</span>
+        <span class="col-span-2 text-right">Actions</span>
+    </div>
+
+    <div class="divide-y divide-stone-100">
+        {% for dress in products %}
+        <div class="grid grid-cols-1 gap-3 px-4 py-4 sm:gap-4 sm:px-6 lg:grid-cols-12 lg:items-center">
+
+            <div class="flex items-center gap-3 lg:col-span-5">
+                <img src="{{ dress.display_image }}" alt="" class="h-16 w-12 shrink-0 rounded-lg object-cover">
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold">{{ dress.title }}</p>
+                    <p class="text-[11px] uppercase tracking-wider text-stone-400">{{ dress.category.name }}</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <span class="lg:hidden text-[11px] uppercase tracking-wider text-stone-400">Price </span>
+                <span class="text-sm font-semibold {% if dress.on_sale %}text-brand-600{% endif %}">${{ dress.current_price|money }}</span>
+                {% if dress.on_sale %}<span class="ml-1 text-xs text-stone-400 line-through">${{ dress.base_price|money }}</span>{% endif %}
+            </div>
+
+            <div class="lg:col-span-2">
+                <span class="lg:hidden text-[11px] uppercase tracking-wider text-stone-400">Stock </span>
+                {% if dress.stock %}
+                <span class="text-sm {% if dress.stock < 5 %}text-amber-600{% endif %}">{{ dress.stock }} left</span>
+                {% else %}
+                <span class="text-sm text-brand-600">Out of stock</span>
+                {% endif %}
+            </div>
+
+            <div class="lg:col-span-1">
+                <span class="rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider
+                    {% if dress.is_available %}bg-emerald-50 text-emerald-700{% else %}bg-stone-100 text-stone-500{% endif %}">
+                    {% if dress.is_available %}Live{% else %}Draft{% endif %}
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 lg:col-span-2 lg:justify-end">
+                <a href="{% url 'vendor_product_edit' dress.pk %}"
+                   class="rounded-full border border-stone-300 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition hover:border-ink hover:bg-ink hover:text-white">
+                    Edit
+                </a>
+                <form action="{% url 'vendor_product_toggle' dress.pk %}" method="post" class="inline">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="rounded-full border border-stone-300 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition hover:border-ink">
+                        {% if dress.is_available %}Unpublish{% else %}Publish{% endif %}
+                    </button>
+                </form>
+                <a href="{% url 'vendor_product_delete' dress.pk %}"
+                   class="rounded-full border border-stone-200 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-stone-400 transition hover:border-brand-500 hover:text-brand-600">
+                    Delete
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-8 flex justify-center gap-1.5">
+    {% if page_obj.has_previous %}
+    <a href="?{% query_transform page=page_obj.previous_page_number %}" class="rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold uppercase tracking-wider transition hover:bg-ink hover:text-white">Prev</a>
+    {% endif %}
+    <span class="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white">
+        {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+    </span>
+    {% if page_obj.has_next %}
+    <a href="?{% query_transform page=page_obj.next_page_number %}" class="rounded-full border border-stone-300 px-4 py-2 text-xs font-semibold uppercase tracking-wider transition hover:bg-ink hover:text-white">Next</a>
+    {% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<div class="rounded-2xl border border-dashed border-stone-300 bg-white/60 px-6 py-20 text-center">
+    <h3 class="font-display text-2xl">
+        {% if query or status %}Nothing matches that filter{% else %}No products yet{% endif %}
+    </h3>
+    <p class="mx-auto mt-2 max-w-sm text-sm text-stone-500">
+        {% if query or status %}
+        Try clearing the search or picking a different filter.
+        {% else %}
+        Add your first piece and it will appear on the storefront as soon as you publish it.
+        {% endif %}
+    </p>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a href="{% url 'vendor_product_create' %}" class="btn-primary">Add product</a>
+        {% if query or status %}
+        <a href="{% url 'vendor_products' %}" class="btn-outline">Clear filters</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

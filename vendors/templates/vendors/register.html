@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Sell with us | {{ site_name }}{% endblock %}
+{% block meta_description %}Open a shop on {{ site_name }} and sell your dresses to our customers.{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-ink text-white">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <p class="eyebrow !text-gold-400">For designers</p>
+        <h1 class="mt-3 font-display text-5xl leading-none sm:text-6xl">Sell with us</h1>
+        <p class="mt-4 max-w-xl text-sm leading-relaxed text-stone-300">
+            List your pieces alongside our own label. You keep control of your products,
+            pricing and stock &mdash; we handle the storefront, the bag and the checkout.
+        </p>
+    </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid gap-12 lg:grid-cols-5">
+
+        <!-- Form -->
+        <div class="lg:col-span-3">
+            <h2 class="font-display text-3xl">Open your shop</h2>
+            <p class="mt-2 text-sm text-stone-500">
+                We review every application. You will be able to add products straight away,
+                and they go live the moment your shop is approved.
+            </p>
+
+            {% if not form %}
+            {# Anonymous visitor: this page is public marketing, so explain the next step #}
+            <div class="mt-8 rounded-2xl border border-stone-200 bg-white p-8">
+                <h3 class="font-display text-2xl">First, sign in</h3>
+                <p class="mt-3 text-sm leading-relaxed text-stone-600">
+                    Your shop is attached to your {{ site_name }} account. Sign in or create
+                    one &mdash; it takes about thirty seconds &mdash; and you will come straight
+                    back here to open your shop.
+                </p>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn-primary">Sign in</a>
+                    <a href="{% url 'register' %}?next={{ request.path }}" class="btn-outline">Create an account</a>
+                </div>
+            </div>
+
+            {% else %}
+            <form method="post" class="mt-8 space-y-5" novalidate>
+                {% csrf_token %}
+
+                <div>
+                    <label for="{{ form.shop_name.id_for_label }}" class="field-label">Shop name</label>
+                    {{ form.shop_name }}
+                    {% if form.shop_name.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.shop_name.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.tagline.id_for_label }}" class="field-label">Tagline</label>
+                    {{ form.tagline }}
+                    <p class="mt-1 text-[11px] text-stone-400">One line describing what you make.</p>
+                </div>
+
+                <div>
+                    <label for="{{ form.description.id_for_label }}" class="field-label">About your shop</label>
+                    {{ form.description }}
+                </div>
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="{{ form.contact_email.id_for_label }}" class="field-label">Contact email</label>
+                        {{ form.contact_email }}
+                    </div>
+                    <div>
+                        <label for="{{ form.phone.id_for_label }}" class="field-label">Phone</label>
+                        {{ form.phone }}
+                    </div>
+                    <div>
+                        <label for="{{ form.city.id_for_label }}" class="field-label">City</label>
+                        {{ form.city }}
+                    </div>
+                    <div>
+                        <label for="{{ form.state.id_for_label }}" class="field-label">State</label>
+                        {{ form.state }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="{{ form.country.id_for_label }}" class="field-label">Country</label>
+                        {{ form.country }}
+                    </div>
+                </div>
+
+                <label class="flex cursor-pointer items-start gap-2.5 text-sm text-stone-600">
+                    {{ form.agree }}
+                    <span>{{ form.agree.label }}</span>
+                </label>
+                {% if form.agree.errors %}<p class="text-xs text-brand-600">{{ form.agree.errors.0 }}</p>{% endif %}
+
+                <button type="submit" class="btn-primary">Open my shop</button>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- Benefits -->
+        <aside class="lg:col-span-2">
+            <div class="rounded-2xl border border-stone-200 bg-white p-7">
+                <h3 class="font-display text-2xl">What you get</h3>
+                <ul class="mt-5 space-y-4 text-sm text-stone-600">
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">1</span>
+                        <span>A dashboard to add products, set sizes and colours, and track stock.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">2</span>
+                        <span>Your own shop page that customers can browse and share.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">3</span>
+                        <span>Orders routed to you line by line, with your own fulfilment statuses.</span>
+                    </li>
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">4</span>
+                        <span>Image hosting &mdash; upload photos and we store and serve them.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="mt-6 rounded-2xl bg-sand p-7">
+                <h3 class="font-display text-xl">Already selling?</h3>
+                <p class="mt-2 text-sm text-stone-600">
+                    Browse the shops already trading on the marketplace.
+                </p>
+                <a href="{% url 'boutiques' %}" class="btn-outline mt-5">See all shops</a>
+            </div>
+        </aside>
+    </div>
+</section>
+
+{% endblock %}

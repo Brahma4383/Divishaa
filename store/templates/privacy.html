@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy | {{ site_name }}{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-sand/60">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone-400">
+            <a href="{% url 'home' %}" class="transition hover:text-ink">Home</a>
+            <span>/</span><span class="text-ink">Privacy</span>
+        </nav>
+        <h1 class="font-display text-4xl leading-none sm:text-5xl">Privacy policy</h1>
+        <p class="mt-3 text-xs uppercase tracking-[0.14em] text-stone-400">Last updated {% now "F Y" %}</p>
+    </div>
+</section>
+
+<section class="mx-auto max-w-3xl space-y-8 px-4 py-16 text-sm leading-relaxed text-stone-600 sm:px-6 lg:px-8">
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">What we collect</h2>
+        <p class="mt-3">
+            When you place an order we collect your name, email, phone number and shipping address. If you
+            create an account we also store your login credentials as a salted hash &mdash; we never see your
+            password. Your bag and wishlist are kept in a session cookie on your own device.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">Why we collect it</h2>
+        <p class="mt-3">
+            To fulfil your order, handle returns, answer support requests and &mdash; only if you opt in &mdash;
+            send occasional emails about new arrivals. We do not sell or rent your details to anyone.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">Cookies</h2>
+        <p class="mt-3">
+            We use a session cookie to keep your bag between visits and a CSRF cookie to protect forms from
+            being submitted by third-party sites. Neither is used for advertising or cross-site tracking.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">Who else sees your data</h2>
+        <p class="mt-3">
+            Only the couriers who deliver your parcel and the payment processor who takes your payment,
+            and only the fields they need to do that job.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">Your rights</h2>
+        <p class="mt-3">
+            You can ask us for a copy of everything we hold about you, correct anything wrong, or have it
+            all deleted. Email
+            <a href="{% url 'contact' %}" class="text-brand-600 underline underline-offset-4">our team</a>
+            and we will action it within 30 days.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">How long we keep it</h2>
+        <p class="mt-3">
+            Order records are retained for seven years for tax purposes. Everything else is deleted when
+            you close your account.
+        </p>
+    </div>
+</section>
+{% endblock %}

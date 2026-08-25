@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ category.name }} | {{ site_name }}{% endblock %}
+{% block meta_description %}{{ category.description|default:category.name }}{% endblock %}
+
+{% block content %}
+
+<section class="relative overflow-hidden border-b border-stone-200 bg-ink text-white">
+    <img src="{{ category.display_image }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-40">
+    <div class="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-white/60">
+            <a href="{% url 'home' %}" class="transition hover:text-white">Home</a>
+            <span>/</span>
+            <a href="{% url 'categories' %}" class="transition hover:text-white">Collections</a>
+            <span>/</span><span class="text-white">{{ category.name }}</span>
+        </nav>
+        <h1 class="font-display text-5xl leading-none sm:text-6xl">{{ category.name }}</h1>
+        {% if category.description %}
+        <p class="mt-4 max-w-lg text-sm leading-relaxed text-stone-300">{{ category.description }}</p>
+        {% endif %}
+        <p class="mt-6 text-[11px] uppercase tracking-[0.18em] text-white/60">
+            {{ total_results }} piece{{ total_results|pluralize }} available
+        </p>
+    </div>
+</section>
+
+{% include 'partials/listing.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/shop.js' %}" defer></script>
+{% endblock %}

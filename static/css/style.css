@@ -1,0 +1,157 @@
+/* =============================================================================
+   Divishaa Couture - custom CSS
+   Only the things Tailwind utilities cannot express cleanly: keyframes, scroll
+   styling, and a few sibling selectors that need :has() or ~ combinators.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- scrollbar */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #d6d3d1 transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+    background-color: #d6d3d1;
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background-color: #a8a29e; }
+
+/* ------------------------------------------------------- reveal on scroll */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------------------------------------------------------- cart feedback */
+@keyframes badge-pop {
+    0%   { transform: scale(1); }
+    45%  { transform: scale(1.45); }
+    100% { transform: scale(1); }
+}
+
+.badge-pop { animation: badge-pop 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+[data-cart-line].is-removing {
+    opacity: 0.35;
+    transform: translateX(12px);
+    transition: opacity 220ms ease, transform 220ms ease;
+    pointer-events: none;
+}
+
+/* -------------------------------------------------------------- spinners */
+.spinner {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    border: 2px solid #e7e5e4;
+    border-top-color: #8e2439;
+    border-radius: 9999px;
+    animation: spin 700ms linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+button.is-busy,
+.btn.is-busy {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+
+button.is-busy::after,
+.btn.is-busy::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 9999px;
+    color: #ffffff;
+    animation: spin 600ms linear infinite;
+}
+
+/* ----------------------------------------- selection states needing :has() */
+/* Checkout payment cards: light up the dot inside the selected card. */
+.choice-card input:checked ~ span .choice-dot { opacity: 1; }
+
+/* Wishlist heart stays filled once saved. */
+[data-wishlist-toggle].is-saved svg { fill: currentColor; }
+
+/* Review star input: fill every star up to the chosen one. The group is
+   rendered in reverse order (5 -> 1) inside a flex-row-reverse container,
+   so the following siblings are the lower ratings. */
+[data-star-input] label:has(input:checked) svg,
+[data-star-input] label:has(input:checked) ~ label svg {
+    color: #fbbf24;
+}
+
+/* ------------------------------------------- floating UI collision control */
+/* The product page's sticky "add to bag" bar occupies the bottom of the
+   viewport on mobile. Lift the back-to-top button and the toast stack above it
+   while it is showing, so nothing covers the buy button. product.js toggles
+   this class on <body>. */
+body.has-sticky-bar [data-back-to-top],
+body.has-sticky-bar [data-toast-stack] {
+    bottom: 6rem;
+}
+
+@media (min-width: 1024px) {
+    /* The bar is lg:hidden, so desktop keeps the original positions. */
+    body.has-sticky-bar [data-back-to-top],
+    body.has-sticky-bar [data-toast-stack] {
+        bottom: 1.5rem;
+    }
+}
+
+/* ------------------------------------------------------------ typography */
+.font-display { letter-spacing: -0.01em; }
+
+/* Safety net: nothing should ever scroll the page sideways. `clip` rather than
+   `hidden` because `hidden` would break every `position: sticky` on the page. */
+body {
+    overflow-x: clip;
+}
+
+/* Keep long product titles from breaking the card grid. */
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- print */
+@media print {
+    header, footer, [data-cart-overlay], [data-menu-overlay],
+    [data-search-overlay], [data-toast-stack], [data-back-to-top],
+    [data-sticky-buy], #announcement-bar {
+        display: none !important;
+    }
+    body { background: #ffffff; }
+}
+
+/* ------------------------------------------------- reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+    .reveal { opacity: 1; transform: none; }
+}

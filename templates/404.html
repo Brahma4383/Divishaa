@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Page not found | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="mx-auto flex max-w-2xl flex-col items-center px-4 py-28 text-center sm:px-6 lg:px-8">
+    <p class="font-display text-8xl leading-none text-brand-500">404</p>
+    <h1 class="mt-6 font-display text-4xl">This page slipped off the rail</h1>
+    <p class="mt-4 max-w-md text-sm leading-relaxed text-stone-500">
+        The page you were looking for has moved or never existed. The collection, however, is exactly
+        where you left it.
+    </p>
+    <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <a href="{% url 'home' %}" class="btn-primary">Back to home</a>
+        <a href="{% url 'shop_all' %}" class="btn-outline">Shop the collection</a>
+    </div>
+
+    <form action="{% url 'search' %}" method="get" class="mt-12 flex w-full max-w-md items-center gap-2">
+        <input type="search" name="q" placeholder="Search for a dress..." class="field-input !rounded-full">
+        <button type="submit" class="btn-primary shrink-0">Search</button>
+    </form>
+</section>
+{% endblock %}

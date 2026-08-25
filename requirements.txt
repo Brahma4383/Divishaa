@@ -1,0 +1,17 @@
+# Core
+Django==6.1
+asgiref==3.12.1
+sqlparse==0.5.5
+tzdata==2026.3
+
+# Images (ImageField support)
+pillow==12.3.0
+
+# Styling + dev tooling
+django-tailwind==4.5.0
+pytailwindcss==0.3.1
+django-browser-reload==1.21.0
+
+# Slugs
+python-slugify==8.0.4
+text-unidecode==1.3

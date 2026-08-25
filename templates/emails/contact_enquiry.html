@@ -1,0 +1,60 @@
+{% autoescape on %}<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:24px;background:#fbf8f4;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c1416;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden;">
+
+    <tr>
+      <td style="background:#7a1b2e;padding:20px 28px;">
+        <p style="margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d8bd7e;">{{ site_name }}</p>
+        <h1 style="margin:6px 0 0;font-size:20px;font-weight:600;color:#ffffff;">New contact enquiry</h1>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:26px 28px 8px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;">
+          <tr>
+            <td style="padding:6px 0;color:#78716c;width:80px;">From</td>
+            <td style="padding:6px 0;font-weight:600;">{{ name }}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:#78716c;">Email</td>
+            <td style="padding:6px 0;"><a href="mailto:{{ email }}" style="color:#7a1b2e;">{{ email }}</a></td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;color:#78716c;">Subject</td>
+            <td style="padding:6px 0;font-weight:600;">{{ subject }}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:12px 28px 24px;">
+        <div style="border-left:3px solid #b8944a;background:#faf7f2;padding:16px 18px;border-radius:0 8px 8px 0;font-size:14px;line-height:1.65;white-space:pre-wrap;">{{ message }}</div>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:0 28px 28px;">
+        <a href="mailto:{{ email }}?subject=Re:%20{{ subject|urlencode }}"
+           style="display:inline-block;background:#1c1416;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;">
+          Reply to {{ name }}
+        </a>
+        <p style="margin:14px 0 0;font-size:12px;color:#a8a29e;">
+          Replying to this email also reaches {{ name }} directly.
+        </p>
+      </td>
+    </tr>
+
+    {% if submitted_from %}
+    <tr>
+      <td style="padding:14px 28px;border-top:1px solid #f5f5f4;font-size:11px;color:#a8a29e;">
+        Sent from {{ submitted_from }}
+      </td>
+    </tr>
+    {% endif %}
+  </table>
+</body>
+</html>{% endautoescape %}

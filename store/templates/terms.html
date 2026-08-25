@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms of Service | {{ site_name }}{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-sand/60">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone-400">
+            <a href="{% url 'home' %}" class="transition hover:text-ink">Home</a>
+            <span>/</span><span class="text-ink">Terms</span>
+        </nav>
+        <h1 class="font-display text-4xl leading-none sm:text-5xl">Terms of service</h1>
+        <p class="mt-3 text-xs uppercase tracking-[0.14em] text-stone-400">Last updated {% now "F Y" %}</p>
+    </div>
+</section>
+
+<section class="mx-auto max-w-3xl space-y-8 px-4 py-16 text-sm leading-relaxed text-stone-600 sm:px-6 lg:px-8">
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">1. Using this store</h2>
+        <p class="mt-3">
+            By placing an order you confirm you are at least 18 years old and that the details you give us
+            are accurate. We may refuse or cancel an order where we suspect fraud or where a pricing error
+            is obvious.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">2. Products and pricing</h2>
+        <p class="mt-3">
+            We photograph every piece in natural light and describe fabrics honestly, but colours can vary
+            slightly between screens. Prices include tax and are shown in the currency of the storefront.
+            We reserve the right to change prices before an order is placed.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">3. Orders and payment</h2>
+        <p class="mt-3">
+            An order is a request to buy. It becomes a contract when we send the dispatch confirmation.
+            Payment is taken at that point, except for cash-on-delivery orders which are paid on receipt.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">4. Delivery and risk</h2>
+        <p class="mt-3">
+            Risk passes to you on delivery. Delivery estimates are estimates, not guarantees &mdash; we are not
+            liable for courier delays outside our control, though we will always help chase a parcel.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">5. Returns</h2>
+        <p class="mt-3">
+            Our returns terms are set out in full on the
+            <a href="{% url 'shipping_returns' %}" class="text-brand-600 underline underline-offset-4">shipping and returns</a>
+            page and form part of these terms. Your statutory rights are unaffected.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">6. Intellectual property</h2>
+        <p class="mt-3">
+            All imagery, copy, patterns and designs on this site belong to {{ site_name }}. You may not
+            reproduce them commercially without written permission.
+        </p>
+    </div>
+
+    <div>
+        <h2 class="font-display text-2xl text-ink">7. Contact</h2>
+        <p class="mt-3">
+            Questions about these terms? Reach us through the
+            <a href="{% url 'contact' %}" class="text-brand-600 underline underline-offset-4">contact page</a>.
+        </p>
+    </div>
+</section>
+{% endblock %}

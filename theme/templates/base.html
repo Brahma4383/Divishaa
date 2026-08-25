@@ -1,0 +1,460 @@
+{% load static tailwind_tags django_browser_reload %}<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ site_tagline }}{% endblock %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/favicon.svg' %}">
+    <meta name="theme-color" content="#7a1b2e">
+
+    {% tailwind_css %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="flex min-h-screen flex-col bg-cream font-sans text-ink antialiased"
+      data-page="{% block page_id %}{% endblock %}"
+      data-cart-count="{{ cart|length }}"
+      data-wishlist-count="{{ wishlist_count }}">
+
+<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-white">
+    Skip to content
+</a>
+
+<!-- ===================================================== Announcement bar -->
+<div id="announcement-bar" class="relative bg-ink text-white">
+    <!-- pr-10 keeps the copy clear of the absolutely positioned dismiss button -->
+    <div class="mx-auto flex max-w-7xl items-center justify-center gap-3 px-4 py-2.5 pr-10 text-center text-[10px] font-medium uppercase tracking-[0.12em] sm:pr-4 sm:text-[11px] sm:tracking-[0.18em]">
+        <span class="hidden sm:inline">Complimentary shipping over ${{ free_shipping_threshold }}</span>
+        <span class="hidden sm:inline text-white/30">|</span>
+        <span>Use code <span class="font-bold text-gold-300">DIVISHAA15</span> for 15% off your first order</span>
+    </div>
+    <button type="button" data-dismiss-announcement
+            class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/60 transition hover:text-white"
+            aria-label="Dismiss announcement">
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+</div>
+
+<!-- ============================================================== Header -->
+<header id="site-header" class="sticky top-0 z-50 border-b border-stone-200/70 bg-cream/90 backdrop-blur-md transition-shadow duration-300">
+    {% with nav=request.resolver_match.url_name %}
+    {% comment %}
+        Three zones rather than justify-between, so nothing drifts as the logo
+        or icon widths change:
+          phone   [1fr menu][auto logo][1fr icons]  -> logo optically centred
+          desktop [auto logo][1fr nav ][auto icons] -> nav centred in the gap
+    {% endcomment %}
+    <div class="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-6 lg:h-20 lg:grid-cols-[auto_1fr_auto] lg:gap-6 lg:px-8">
+
+        <!-- Zone 1: menu button on phones, brand on desktop -->
+        <div class="flex items-center justify-start">
+            <button type="button" data-open-menu
+                    class="-ml-2 flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-sand lg:hidden"
+                    aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+
+            <a href="{% url 'home' %}" class="hidden shrink-0 text-brand-600 transition-opacity hover:opacity-80 lg:block"
+               aria-label="{{ site_name }} home">
+                {% include 'partials/logo.html' %}
+            </a>
+        </div>
+
+        <!-- Zone 2: brand on phones, navigation on desktop -->
+        <div class="flex min-w-0 items-center justify-center">
+            <a href="{% url 'home' %}" class="shrink-0 text-brand-600 transition-opacity hover:opacity-80 lg:hidden"
+               aria-label="{{ site_name }} home">
+                <span class="sm:hidden">{% include 'partials/logo.html' with variant='mobile' %}</span>
+                <span class="hidden sm:block">{% include 'partials/logo.html' %}</span>
+            </a>
+
+        <!-- Desktop navigation -->
+        <nav class="hidden items-center gap-7 text-[13px] font-medium xl:gap-8 lg:flex" aria-label="Primary">
+            <a href="{% url 'home' %}"
+               class="link-underline whitespace-nowrap py-2 transition hover:text-brand-600 {% if nav == 'home' %}text-brand-600 after:w-full{% endif %}"
+               {% if nav == 'home' %}aria-current="page"{% endif %}>Home</a>
+            <a href="{% url 'new_arrivals' %}"
+               class="link-underline whitespace-nowrap py-2 transition hover:text-brand-600 {% if nav == 'new_arrivals' %}text-brand-600 after:w-full{% endif %}"
+               {% if nav == 'new_arrivals' %}aria-current="page"{% endif %}>New In</a>
+
+            <!-- Categories dropdown -->
+            <div class="group relative" data-dropdown>
+                <button type="button" data-dropdown-toggle
+                        class="flex items-center gap-1 whitespace-nowrap py-2 transition hover:text-brand-600 {% if nav == 'shop_all' or nav == 'category_detail' or nav == 'apparel' or nav == 'search' %}text-brand-600{% endif %}"
+                        aria-expanded="false">
+                    Shop
+                    <svg class="h-3.5 w-3.5 transition-transform duration-300 group-data-[open=true]:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div data-dropdown-panel
+                     class="invisible absolute left-1/2 top-full z-40 w-[520px] -translate-x-1/2 translate-y-2 opacity-0 transition-all duration-300 group-data-[open=true]:visible group-data-[open=true]:translate-y-0 group-data-[open=true]:opacity-100">
+                    <div class="mt-2 grid grid-cols-2 gap-1 rounded-2xl border border-stone-200 bg-white p-3 shadow-xl shadow-ink/5">
+                        <a href="{% url 'shop_all' %}" class="col-span-2 rounded-xl bg-sand px-4 py-3 text-sm font-semibold transition hover:bg-brand-50 hover:text-brand-600">
+                            Shop everything &rarr;
+                        </a>
+                        {% for category in nav_categories %}
+                        <a href="{{ category.get_absolute_url }}" class="rounded-xl px-4 py-2.5 text-sm text-stone-600 transition hover:bg-sand hover:text-ink">
+                            {{ category.name }}
+                        </a>
+                        {% empty %}
+                        <p class="col-span-2 px-4 py-2 text-sm text-stone-400">No categories yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <a href="{% url 'categories' %}"
+               class="link-underline whitespace-nowrap py-2 transition hover:text-brand-600 {% if nav == 'categories' %}text-brand-600 after:w-full{% endif %}"
+               {% if nav == 'categories' %}aria-current="page"{% endif %}>Collections</a>
+            <a href="{% url 'boutiques' %}"
+               class="link-underline whitespace-nowrap py-2 transition hover:text-brand-600 {% if nav == 'boutiques' or nav == 'boutique' %}text-brand-600 after:w-full{% endif %}"
+               {% if nav == 'boutiques' %}aria-current="page"{% endif %}>Boutiques</a>
+            <a href="{% url 'sale' %}"
+               class="link-underline whitespace-nowrap py-2 font-semibold text-brand-600 transition hover:text-brand-700 {% if nav == 'sale' %}after:w-full{% endif %}"
+               {% if nav == 'sale' %}aria-current="page"{% endif %}>Sale</a>
+            <a href="{% url 'about' %}"
+               class="link-underline whitespace-nowrap py-2 transition hover:text-brand-600 {% if nav == 'about' %}text-brand-600 after:w-full{% endif %}"
+               {% if nav == 'about' %}aria-current="page"{% endif %}>About</a>
+        </nav>
+        </div>
+
+        <!-- Zone 3: utility icons -->
+        <div class="flex items-center justify-end gap-0.5 sm:gap-1">
+            <button type="button" data-open-search
+                    class="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-sand hover:text-brand-600"
+                    aria-label="Search">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+            </button>
+
+            <a href="{% url 'wishlist' %}"
+               class="relative hidden h-10 w-10 items-center justify-center rounded-full transition hover:bg-sand hover:text-brand-600 sm:flex"
+               aria-label="Wishlist">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.8 5.6a5 5 0 00-7.1 0L12 7.3l-1.7-1.7a5 5 0 10-7.1 7.1L12 21.5l8.8-8.8a5 5 0 000-7.1z"/></svg>
+                <span data-wishlist-badge
+                      class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-bold text-white {% if not wishlist_count %}hidden{% endif %}">
+                    {{ wishlist_count }}
+                </span>
+            </a>
+
+            <!-- Account -->
+            <div class="group relative hidden sm:block" data-dropdown>
+                <button type="button" data-dropdown-toggle
+                        class="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-sand hover:text-brand-600"
+                        aria-label="Account" aria-expanded="false">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4.5 20.5a7.5 7.5 0 0115 0"/></svg>
+                </button>
+                <div data-dropdown-panel
+                     class="invisible absolute right-0 top-full z-40 w-56 translate-y-2 opacity-0 transition-all duration-300 group-data-[open=true]:visible group-data-[open=true]:translate-y-0 group-data-[open=true]:opacity-100">
+                    <div class="mt-2 rounded-2xl border border-stone-200 bg-white p-2 shadow-xl shadow-ink/5">
+                        {% if user.is_authenticated %}
+                        <p class="px-3 py-2 text-xs uppercase tracking-widest text-stone-400">
+                            Hi, {{ user.first_name|default:user.username }}
+                        </p>
+                        <a href="{% url 'profile' %}" class="block rounded-lg px-3 py-2 text-sm transition hover:bg-sand">My account</a>
+                        <a href="{% url 'order_history' %}" class="block rounded-lg px-3 py-2 text-sm transition hover:bg-sand">My orders</a>
+                        <a href="{% url 'wishlist' %}" class="block rounded-lg px-3 py-2 text-sm transition hover:bg-sand">Wishlist</a>
+                        {% if user.vendor %}
+                        <a href="{% url 'vendor_dashboard' %}" class="mt-1 block rounded-lg border-t border-stone-100 px-3 py-2 pt-3 text-sm font-semibold text-brand-600 transition hover:bg-brand-50">
+                            Vendor dashboard
+                        </a>
+                        {% else %}
+                        <a href="{% url 'vendor_register' %}" class="block rounded-lg px-3 py-2 text-sm transition hover:bg-sand">Sell with us</a>
+                        {% endif %}
+                        <form action="{% url 'logout' %}" method="post" class="border-t border-stone-100 pt-1">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full rounded-lg px-3 py-2 text-left text-sm text-brand-600 transition hover:bg-brand-50">Sign out</button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="block rounded-lg px-3 py-2 text-sm transition hover:bg-sand">Sign in</a>
+                        <a href="{% url 'register' %}" class="block rounded-lg px-3 py-2 text-sm transition hover:bg-sand">Create account</a>
+                        <a href="{% url 'order_history' %}" class="block rounded-lg px-3 py-2 text-sm transition hover:bg-sand">Track an order</a>
+                        <a href="{% url 'vendor_register' %}" class="block rounded-lg border-t border-stone-100 px-3 py-2 text-sm text-stone-500 transition hover:bg-sand">Sell with us</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bag -->
+            <button type="button" data-open-cart
+                    class="relative flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-sand hover:text-brand-600"
+                    aria-label="Shopping bag">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8z"/><path stroke-linecap="round" d="M9 8V6a3 3 0 016 0v2"/></svg>
+                <span data-cart-badge
+                      class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-white {% if not cart|length %}hidden{% endif %}">
+                    {{ cart|length }}
+                </span>
+            </button>
+        </div>
+    </div>
+    {% endwith %}
+</header>
+
+<!-- ====================================================== Search overlay -->
+<div data-search-overlay class="pointer-events-none fixed inset-0 z-[70] opacity-0 transition-opacity duration-300">
+    <div class="absolute inset-0 bg-ink/40 backdrop-blur-sm" data-close-search></div>
+    <div class="relative mx-auto mt-24 w-[92%] max-w-2xl rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+        <form action="{% url 'search' %}" method="get" class="flex items-center gap-3 border-b border-stone-200 pb-4">
+            <svg class="h-5 w-5 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" name="q" data-search-input autocomplete="off"
+                   placeholder="Search dresses, fabrics, occasions..."
+                   class="w-full bg-transparent text-lg placeholder-stone-400 focus:outline-none">
+            <button type="submit" class="btn-primary !px-5 !py-2">Go</button>
+        </form>
+        <div class="mt-5">
+            <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400">Popular searches</p>
+            <div class="flex flex-wrap gap-2">
+                <a href="{% url 'search' %}?q=silk" class="rounded-full bg-sand px-4 py-1.5 text-xs transition hover:bg-brand-50 hover:text-brand-600">Silk</a>
+                <a href="{% url 'search' %}?q=linen" class="rounded-full bg-sand px-4 py-1.5 text-xs transition hover:bg-brand-50 hover:text-brand-600">Linen</a>
+                <a href="{% url 'search' %}?q=evening" class="rounded-full bg-sand px-4 py-1.5 text-xs transition hover:bg-brand-50 hover:text-brand-600">Evening</a>
+                <a href="{% url 'search' %}?q=bridal" class="rounded-full bg-sand px-4 py-1.5 text-xs transition hover:bg-brand-50 hover:text-brand-600">Bridal</a>
+                <a href="{% url 'sale' %}" class="rounded-full bg-brand-50 px-4 py-1.5 text-xs text-brand-600 transition hover:bg-brand-100">On sale</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================== Mobile navigation -->
+<div data-menu-overlay class="pointer-events-none fixed inset-0 z-[75] lg:hidden">
+    <div class="absolute inset-0 bg-ink/40 opacity-0 backdrop-blur-sm transition-opacity duration-300" data-menu-backdrop data-close-menu></div>
+    <aside id="mobile-menu" class="absolute left-0 top-0 flex h-full w-[86%] max-w-sm -translate-x-full flex-col bg-cream shadow-2xl transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]" data-menu-panel>
+        <div class="flex items-center justify-between border-b border-stone-200 px-5 py-4">
+            <span class="text-brand-600">
+                {% include 'partials/logo.html' with logo_class='h-8 w-auto' %}
+            </span>
+            <button type="button" data-close-menu class="p-2" aria-label="Close menu">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-5 py-6" aria-label="Mobile">
+            <a href="{% url 'home' %}" class="block border-b border-stone-200/70 py-3.5 font-display text-2xl">Home</a>
+            <a href="{% url 'new_arrivals' %}" class="block border-b border-stone-200/70 py-3.5 font-display text-2xl">New In</a>
+            <a href="{% url 'shop_all' %}" class="block border-b border-stone-200/70 py-3.5 font-display text-2xl">Shop All</a>
+
+            <div class="border-b border-stone-200/70" data-accordion>
+                <button type="button" data-accordion-toggle class="flex w-full items-center justify-between py-3.5 text-left font-display text-2xl">
+                    Collections
+                    <svg class="h-4 w-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <div data-accordion-panel class="grid grid-rows-[0fr] transition-all duration-300">
+                    <div class="overflow-hidden">
+                        <div class="space-y-1 pb-4">
+                            {% for category in nav_categories %}
+                            <a href="{{ category.get_absolute_url }}" class="block rounded-lg px-3 py-2 text-sm text-stone-600 transition hover:bg-sand">{{ category.name }}</a>
+                            {% endfor %}
+                            <a href="{% url 'categories' %}" class="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-600">All collections &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{% url 'boutiques' %}" class="block border-b border-stone-200/70 py-3.5 font-display text-2xl">Boutiques</a>
+            <a href="{% url 'sale' %}" class="block border-b border-stone-200/70 py-3.5 font-display text-2xl text-brand-600">Sale</a>
+            <a href="{% url 'about' %}" class="block border-b border-stone-200/70 py-3.5 font-display text-2xl">About</a>
+            <a href="{% url 'contact' %}" class="block border-b border-stone-200/70 py-3.5 font-display text-2xl">Contact</a>
+
+            <div class="mt-8 space-y-2">
+                {% if user.vendor %}
+                <a href="{% url 'vendor_dashboard' %}" class="btn-primary w-full">Vendor dashboard</a>
+                {% else %}
+                <a href="{% url 'vendor_register' %}" class="btn-ghost w-full">Sell with us</a>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}" class="btn-outline w-full">My account</a>
+                <form action="{% url 'logout' %}" method="post">{% csrf_token %}
+                    <button type="submit" class="btn-primary w-full">Sign out</button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn-outline w-full">Sign in</a>
+                <a href="{% url 'register' %}" class="btn-primary w-full">Create account</a>
+                {% endif %}
+            </div>
+        </nav>
+    </aside>
+</div>
+
+<!-- ========================================================= Cart drawer -->
+<div data-cart-overlay class="pointer-events-none fixed inset-0 z-[80]">
+    <div class="absolute inset-0 bg-ink/40 opacity-0 backdrop-blur-sm transition-opacity duration-300" data-cart-backdrop data-close-cart></div>
+    <aside class="absolute right-0 top-0 flex h-full w-full max-w-md translate-x-full flex-col bg-cream shadow-2xl transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]" data-cart-panel
+           role="dialog" aria-label="Shopping bag">
+        <div class="flex items-center justify-between border-b border-stone-200 px-5 py-4">
+            <h2 class="font-display text-2xl">Your bag</h2>
+            <button type="button" data-close-cart class="p-2" aria-label="Close bag">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div data-cart-drawer-body class="flex flex-1 flex-col overflow-hidden">
+            {% include 'cart/partials/mini_cart.html' %}
+        </div>
+    </aside>
+</div>
+
+<!-- ========================================================= Toast stack -->
+<div data-toast-stack class="pointer-events-none fixed bottom-6 right-4 z-[90] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 sm:right-6"></div>
+
+<!-- Server-rendered messages, promoted to toasts by main.js -->
+{% if messages %}
+<div data-server-messages class="hidden">
+    {% for message in messages %}
+    <span data-level="{{ message.tags|default:'info' }}">{{ message }}</span>
+    {% endfor %}
+</div>
+<noscript>
+    <div class="mx-auto max-w-7xl px-4 py-4">
+        {% for message in messages %}
+        <p class="mb-2 rounded-lg border border-stone-200 bg-white px-4 py-3 text-sm">{{ message }}</p>
+        {% endfor %}
+    </div>
+</noscript>
+{% endif %}
+
+<!-- ============================================================== Main -->
+<main id="main-content" class="flex-grow">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ============================================================ Footer -->
+<footer class="mt-auto bg-ink text-stone-300">
+    <!-- Newsletter -->
+    <div class="border-b border-white/10">
+        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">
+            <div>
+                <p class="eyebrow !text-gold-400">Join the list</p>
+                <h2 class="mt-2 font-display text-3xl text-white sm:text-4xl">15% off your first order</h2>
+                <p class="mt-3 max-w-md text-sm text-stone-400">
+                    Early access to new drops, private sale invitations and styling notes. No noise, we promise.
+                </p>
+            </div>
+            <form action="{% url 'newsletter_subscribe' %}" method="post" data-newsletter-form
+                  class="flex flex-col gap-3 sm:flex-row lg:justify-end">
+                {% csrf_token %}
+                <label for="footer-newsletter-email" class="sr-only">Email address</label>
+                <input id="footer-newsletter-email" type="email" name="email" required
+                       placeholder="Enter your email address"
+                       class="w-full rounded-full border border-white/15 bg-white/5 px-5 py-3.5 text-sm text-white placeholder-stone-500 transition focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-400/30 sm:max-w-sm">
+                <button type="submit" class="btn bg-white text-ink hover:bg-brand-500 hover:text-white">Subscribe</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Link columns -->
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <div>
+            <span class="block text-white">
+                {% include 'partials/logo.html' with tone='light' logo_class='h-10 w-auto' %}
+            </span>
+            <p class="mt-4 max-w-xs text-sm leading-relaxed text-stone-400">{{ site_tagline }}</p>
+            <div class="mt-6 flex gap-3">
+                <a href="#" aria-label="Instagram" class="rounded-full border border-white/15 p-2.5 transition hover:border-brand-400 hover:text-brand-300">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="17" cy="7" r="1"/></svg>
+                </a>
+                <a href="#" aria-label="Pinterest" class="rounded-full border border-white/15 p-2.5 transition hover:border-brand-400 hover:text-brand-300">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7a3.5 3.5 0 00-1.6 6.6M11 17l1.4-6"/></svg>
+                </a>
+                <a href="#" aria-label="Facebook" class="rounded-full border border-white/15 p-2.5 transition hover:border-brand-400 hover:text-brand-300">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 8h2V5h-2a3 3 0 00-3 3v2H9v3h2v6h3v-6h2l1-3h-3V8.6c0-.4.3-.6.6-.6z"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-white">Shop</h3>
+            <ul class="mt-4 space-y-2.5 text-sm">
+                <li><a href="{% url 'new_arrivals' %}" class="transition hover:text-white">New arrivals</a></li>
+                <li><a href="{% url 'shop_all' %}" class="transition hover:text-white">Shop all</a></li>
+                <li><a href="{% url 'categories' %}" class="transition hover:text-white">Collections</a></li>
+                <li><a href="{% url 'boutiques' %}" class="transition hover:text-white">Boutiques</a></li>
+                <li><a href="{% url 'sale' %}" class="transition hover:text-white">Sale</a></li>
+                <li><a href="{% url 'wishlist' %}" class="transition hover:text-white">Wishlist</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-white">Help</h3>
+            <ul class="mt-4 space-y-2.5 text-sm">
+                <li><a href="{% url 'contact' %}" class="transition hover:text-white">Contact us</a></li>
+                <li><a href="{% url 'faq' %}" class="transition hover:text-white">FAQ</a></li>
+                <li><a href="{% url 'size_guide' %}" class="transition hover:text-white">Size guide</a></li>
+                <li><a href="{% url 'shipping_returns' %}" class="transition hover:text-white">Shipping &amp; returns</a></li>
+                <li><a href="{% url 'order_history' %}" class="transition hover:text-white">Track order</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h3 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-white">Company</h3>
+            <ul class="mt-4 space-y-2.5 text-sm">
+                <li><a href="{% url 'about' %}" class="transition hover:text-white">Our story</a></li>
+                <li><a href="{% url 'vendor_register' %}" class="transition hover:text-white">Sell with us</a></li>
+                <li><a href="{% url 'privacy' %}" class="transition hover:text-white">Privacy policy</a></li>
+                <li><a href="{% url 'terms' %}" class="transition hover:text-white">Terms of service</a></li>
+                <li><a href="{% url 'admin:index' %}" class="transition hover:text-white">Store admin</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="border-t border-white/10">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-stone-500 sm:flex-row sm:px-6 lg:px-8">
+            <p>&copy; {% now "Y" %} {{ site_name }}. All rights reserved.</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <span class="rounded border border-white/10 px-2.5 py-1">VISA</span>
+                <span class="rounded border border-white/10 px-2.5 py-1">MASTERCARD</span>
+                <span class="rounded border border-white/10 px-2.5 py-1">UPI</span>
+                <span class="rounded border border-white/10 px-2.5 py-1">COD</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Back to top -->
+<button type="button" data-back-to-top
+        class="pointer-events-none fixed bottom-6 left-4 z-[60] flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-ink text-white opacity-0 shadow-lg transition-all duration-300 hover:bg-brand-500 sm:left-6"
+        aria-label="Back to top">
+    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+</button>
+
+<!-- Quick view modal shell (filled by JS) -->
+<div data-quickview-overlay class="pointer-events-none fixed inset-0 z-[85] opacity-0 transition-opacity duration-300">
+    <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" data-close-quickview></div>
+    <div class="relative mx-auto mt-16 max-h-[80vh] w-[92%] max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+        <button type="button" data-close-quickview class="absolute right-4 top-4 z-10 rounded-full bg-white/90 p-2 shadow" aria-label="Close quick view">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <div data-quickview-body class="p-6 sm:p-8"></div>
+    </div>
+</div>
+
+<script>
+    // Endpoints the scripts need, resolved by Django so JS never hardcodes URLs.
+    window.DIVISHAA = {
+        urls: {
+            cartAdd: "{% url 'cart_add' 0 %}",
+            cartUpdate: "{% url 'cart_update' %}",
+            cartRemove: "{% url 'cart_remove' %}",
+            cartClear: "{% url 'cart_clear' %}",
+            cartData: "{% url 'cart_data' %}",
+            products: "{% url 'products_api' %}",
+            quickView: "{% url 'quick_view_api' 'SLUG' %}",
+            wishlistToggle: "{% url 'wishlist_toggle' %}",
+            newsletter: "{% url 'newsletter_subscribe' %}"
+        },
+        csrfToken: "{{ csrf_token }}",
+        freeShippingThreshold: {{ free_shipping_threshold }}
+    };
+</script>
+<script src="{% static 'js/main.js' %}" defer></script>
+<script src="{% static 'js/cart.js' %}" defer></script>
+{% block extra_js %}{% endblock %}
+
+{% if debug %}{% django_browser_reload_script %}{% endif %}
+
+</body>
+</html>

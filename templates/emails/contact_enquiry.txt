@@ -1,0 +1,14 @@
+New enquiry from the {{ site_name }} contact form
+==================================================
+
+From:    {{ name }} <{{ email }}>
+Subject: {{ subject }}
+
+--------------------------------------------------
+{{ message }}
+--------------------------------------------------
+
+Reply to this email to answer {{ name }} directly.
+{% if submitted_from %}
+Sent from: {{ submitted_from }}
+{% endif %}

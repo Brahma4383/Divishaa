@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}FAQ | {{ site_name }}{% endblock %}
+{% block meta_description %}Answers on sizing, shipping, returns, payment and alterations.{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-sand/60">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone-400">
+            <a href="{% url 'home' %}" class="transition hover:text-ink">Home</a>
+            <span>/</span><span class="text-ink">FAQ</span>
+        </nav>
+        <h1 class="font-display text-4xl leading-none sm:text-5xl">Frequently asked</h1>
+    </div>
+</section>
+
+<section class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="divide-y divide-stone-200 border-y border-stone-200">
+
+        <div data-accordion>
+            <button type="button" data-accordion-toggle class="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-xl">
+                How do I know which size to order?
+                <svg class="h-4 w-4 shrink-0 text-stone-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div data-accordion-panel class="grid grid-rows-[0fr] transition-all duration-300">
+                <div class="overflow-hidden"><p class="pb-5 text-sm leading-relaxed text-stone-600">
+                    Measure your bust, waist and hip and compare them with our
+                    <a href="{% url 'size_guide' %}" class="text-brand-600 underline underline-offset-4">size guide</a>.
+                    Our pieces run true to measurement rather than to a generic label. If you fall between
+                    two sizes on different measurements, size to your largest one &mdash; taking a dress in is
+                    far easier than letting it out.
+                </p></div>
+            </div>
+        </div>
+
+        <div data-accordion>
+            <button type="button" data-accordion-toggle class="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-xl">
+                When will my order arrive?
+                <svg class="h-4 w-4 shrink-0 text-stone-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div data-accordion-panel class="grid grid-rows-[0fr] transition-all duration-300">
+                <div class="overflow-hidden"><p class="pb-5 text-sm leading-relaxed text-stone-600">
+                    Orders placed before 2pm are dispatched the same working day. Standard delivery takes
+                    3&ndash;5 working days and is free on orders over ${{ free_shipping_threshold }}. Express
+                    delivery arrives next working day where available.
+                </p></div>
+            </div>
+        </div>
+
+        <div data-accordion>
+            <button type="button" data-accordion-toggle class="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-xl">
+                Can I return something that does not fit?
+                <svg class="h-4 w-4 shrink-0 text-stone-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div data-accordion-panel class="grid grid-rows-[0fr] transition-all duration-300">
+                <div class="overflow-hidden"><p class="pb-5 text-sm leading-relaxed text-stone-600">
+                    Yes. Returns are free within 30 days as long as the piece is unworn with tags attached.
+                    Start a return from your <a href="{% url 'order_history' %}" class="text-brand-600 underline underline-offset-4">order history</a>
+                    and we will email a prepaid label. Sale items are returnable for store credit.
+                </p></div>
+            </div>
+        </div>
+
+        <div data-accordion>
+            <button type="button" data-accordion-toggle class="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-xl">
+                Do you offer alterations?
+                <svg class="h-4 w-4 shrink-0 text-stone-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div data-accordion-panel class="grid grid-rows-[0fr] transition-all duration-300">
+                <div class="overflow-hidden"><p class="pb-5 text-sm leading-relaxed text-stone-600">
+                    Hem adjustments and strap shortening are free at our Bengaluru studio within 60 days of
+                    purchase. Bridal pieces include two fittings as standard. Book through the
+                    <a href="{% url 'contact' %}" class="text-brand-600 underline underline-offset-4">contact page</a>.
+                </p></div>
+            </div>
+        </div>
+
+        <div data-accordion>
+            <button type="button" data-accordion-toggle class="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-xl">
+                Which payment methods do you accept?
+                <svg class="h-4 w-4 shrink-0 text-stone-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div data-accordion-panel class="grid grid-rows-[0fr] transition-all duration-300">
+                <div class="overflow-hidden"><p class="pb-5 text-sm leading-relaxed text-stone-600">
+                    Cards, UPI and bank transfer, plus cash on delivery within India. You can choose your
+                    method at checkout &mdash; nothing is charged until the order is confirmed.
+                </p></div>
+            </div>
+        </div>
+
+        <div data-accordion>
+            <button type="button" data-accordion-toggle class="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-xl">
+                A size I want is sold out. Will it come back?
+                <svg class="h-4 w-4 shrink-0 text-stone-400 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div data-accordion-panel class="grid grid-rows-[0fr] transition-all duration-300">
+                <div class="overflow-hidden"><p class="pb-5 text-sm leading-relaxed text-stone-600">
+                    Core styles are restocked every six to eight weeks. Seasonal colourways usually are not.
+                    Save the piece to your <a href="{% url 'wishlist' %}" class="text-brand-600 underline underline-offset-4">wishlist</a>
+                    and join the newsletter &mdash; restocks are announced there first.
+                </p></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-12 rounded-2xl bg-sand p-8 text-center">
+        <h2 class="font-display text-2xl">Still stuck?</h2>
+        <p class="mt-2 text-sm text-stone-600">We answer every message within one business day.</p>
+        <a href="{% url 'contact' %}" class="btn-primary mt-6">Contact the team</a>
+    </div>
+</section>
+{% endblock %}

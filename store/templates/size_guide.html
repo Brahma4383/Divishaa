@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Size Guide | {{ site_name }}{% endblock %}
+{% block meta_description %}Measurements for every {{ site_name }} size, plus how to measure yourself accurately.{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-sand/60">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone-400">
+            <a href="{% url 'home' %}" class="transition hover:text-ink">Home</a>
+            <span>/</span><span class="text-ink">Size guide</span>
+        </nav>
+        <h1 class="font-display text-4xl leading-none sm:text-5xl">Size guide</h1>
+        <p class="mt-3 max-w-xl text-sm leading-relaxed text-stone-500">
+            Our sizes follow body measurements, not garment measurements. Measure over your underwear,
+            keeping the tape snug but not tight.
+        </p>
+    </div>
+</section>
+
+<section class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+
+    <!-- Unit toggle handled by main.js -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-display text-2xl">Body measurements</h2>
+        <div class="inline-flex rounded-full border border-stone-300 p-1 text-xs font-semibold" data-unit-toggle>
+            <button type="button" data-unit="cm" class="rounded-full bg-ink px-4 py-1.5 text-white transition">CM</button>
+            <button type="button" data-unit="in" class="rounded-full px-4 py-1.5 text-stone-500 transition">IN</button>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
+        <table class="w-full min-w-[560px] text-left text-sm">
+            <thead>
+                <tr class="border-b border-stone-200 bg-sand/60 text-[11px] uppercase tracking-[0.14em] text-stone-500">
+                    <th class="px-5 py-4 font-semibold">Size</th>
+                    <th class="px-5 py-4 font-semibold">Bust</th>
+                    <th class="px-5 py-4 font-semibold">Waist</th>
+                    <th class="px-5 py-4 font-semibold">Hip</th>
+                    <th class="px-5 py-4 font-semibold">UK / US</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+                <tr>
+                    <td class="px-5 py-4 font-semibold">XS</td>
+                    <td class="px-5 py-4" data-cm="80" data-in="31.5">80</td>
+                    <td class="px-5 py-4" data-cm="62" data-in="24.5">62</td>
+                    <td class="px-5 py-4" data-cm="88" data-in="34.5">88</td>
+                    <td class="px-5 py-4 text-stone-500">6 / 2</td>
+                </tr>
+                <tr>
+                    <td class="px-5 py-4 font-semibold">S</td>
+                    <td class="px-5 py-4" data-cm="86" data-in="33.9">86</td>
+                    <td class="px-5 py-4" data-cm="68" data-in="26.8">68</td>
+                    <td class="px-5 py-4" data-cm="94" data-in="37.0">94</td>
+                    <td class="px-5 py-4 text-stone-500">8 / 4</td>
+                </tr>
+                <tr>
+                    <td class="px-5 py-4 font-semibold">M</td>
+                    <td class="px-5 py-4" data-cm="92" data-in="36.2">92</td>
+                    <td class="px-5 py-4" data-cm="74" data-in="29.1">74</td>
+                    <td class="px-5 py-4" data-cm="100" data-in="39.4">100</td>
+                    <td class="px-5 py-4 text-stone-500">10 / 6</td>
+                </tr>
+                <tr>
+                    <td class="px-5 py-4 font-semibold">L</td>
+                    <td class="px-5 py-4" data-cm="98" data-in="38.6">98</td>
+                    <td class="px-5 py-4" data-cm="80" data-in="31.5">80</td>
+                    <td class="px-5 py-4" data-cm="106" data-in="41.7">106</td>
+                    <td class="px-5 py-4 text-stone-500">12 / 8</td>
+                </tr>
+                <tr>
+                    <td class="px-5 py-4 font-semibold">XL</td>
+                    <td class="px-5 py-4" data-cm="106" data-in="41.7">106</td>
+                    <td class="px-5 py-4" data-cm="88" data-in="34.6">88</td>
+                    <td class="px-5 py-4" data-cm="114" data-in="44.9">114</td>
+                    <td class="px-5 py-4 text-stone-500">14 / 10</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-12 grid gap-8 sm:grid-cols-3">
+        <div>
+            <h3 class="font-display text-xl">Bust</h3>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600">
+                Measure around the fullest part, keeping the tape level across your back.
+            </p>
+        </div>
+        <div>
+            <h3 class="font-display text-xl">Waist</h3>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600">
+                The narrowest point, usually just above the navel. Breathe out normally.
+            </p>
+        </div>
+        <div>
+            <h3 class="font-display text-xl">Hip</h3>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600">
+                Around the fullest part of your hips, roughly 20cm below the waist.
+            </p>
+        </div>
+    </div>
+
+    <div class="mt-12 rounded-2xl border border-stone-200 bg-white p-8">
+        <h2 class="font-display text-2xl">Between two sizes?</h2>
+        <p class="mt-3 text-sm leading-relaxed text-stone-600">
+            Size to your largest measurement. Our hem and strap alterations are free within 60 days,
+            so a dress that is slightly generous is easy to correct &mdash; one that is tight is not.
+            For fitted styles such as the sheath and the column gown, we recommend sizing up.
+        </p>
+        <a href="{% url 'contact' %}" class="btn-outline mt-6">Ask for fit advice</a>
+    </div>
+</section>
+{% endblock %}

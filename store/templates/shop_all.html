@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shop All | {{ site_name }}{% endblock %}
+{% block meta_description %}Browse every dress in the {{ site_name }} collection - filter by collection, size, colour and price.{% endblock %}
+
+{% block content %}
+    {% include 'partials/page_header.html' %}
+    {% include 'partials/listing.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/shop.js' %}" defer></script>
+{% endblock %}

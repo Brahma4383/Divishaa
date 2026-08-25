@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Something went wrong | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="mx-auto flex max-w-2xl flex-col items-center px-4 py-28 text-center sm:px-6 lg:px-8">
+    <p class="font-display text-8xl leading-none text-brand-500">500</p>
+    <h1 class="mt-6 font-display text-4xl">Something went wrong on our side</h1>
+    <p class="mt-4 max-w-md text-sm leading-relaxed text-stone-500">
+        This one is on us. The error has been logged and we are looking at it. Your bag is safe.
+    </p>
+    <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <a href="{% url 'home' %}" class="btn-primary">Back to home</a>
+        <a href="{% url 'contact' %}" class="btn-outline">Tell us what happened</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Apparel | {{ site_name }}{% endblock %}
+{% block meta_description %}Dresses, separates and everything in between at {{ site_name }}.{% endblock %}
+
+{% block content %}
+    {% include 'partials/page_header.html' %}
+
+    <!-- Legacy quick-type tabs, kept working alongside the full filter rail -->
+    <div class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'apparel' %}"
+               class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition {% if not active_filter %}bg-ink text-white{% else %}bg-sand text-stone-600 hover:bg-stone-200{% endif %}">
+                All
+            </a>
+            {% for category in all_categories %}
+            <a href="{% url 'apparel' %}?type={{ category.slug }}"
+               class="rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] transition {% if active_filter == category.slug %}bg-ink text-white{% else %}bg-sand text-stone-600 hover:bg-stone-200{% endif %}">
+                {{ category.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% include 'partials/listing.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/shop.js' %}" defer></script>
+{% endblock %}

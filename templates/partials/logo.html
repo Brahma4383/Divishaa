@@ -1,0 +1,124 @@
+{% comment %}
+Divishaa Couture wordmark, drawn inline so it inherits the page serif and can be
+recoloured by its parent (maroon on cream, cream on the dark footer).
+
+    {% include 'partials/logo.html' %}                       -> compact lockup
+    {% include 'partials/logo.html' with variant='full' %}   -> framed stacked mark
+
+The wordmark uses currentColor; the sewing machine, flourishes and "COUTURE"
+stay gold in both tones. To use your own artwork instead, see SITE_LOGO in
+config/settings.py.
+{% endcomment %}
+
+{% load static %}
+{% if site_logo %}
+{# ------------------------- your own artwork, set via SITE_LOGO in settings #}
+{% if tone == 'light' and site_logo_light %}
+<img src="{% static site_logo_light %}" alt="{{ site_name }}"
+     class="{{ logo_class|default:'h-9 w-auto sm:h-10' }}">
+{% else %}
+<img src="{% static site_logo %}" alt="{{ site_name }}"
+     class="{{ logo_class|default:'h-9 w-auto sm:h-10' }}">
+{% endif %}
+
+{% elif variant == 'mobile' %}
+{% comment %} ------------------------------------------------ phone lockup
+   The full lockup is ~4.5x wider than it is tall, which cannot sit in a
+   centred slot on a 320px screen without colliding with the header icons.
+   This drops the COUTURE subline to get the ratio down to ~3.7 and keeps
+   DIVISHAA at a legible size. {% endcomment %}
+<svg viewBox="0 0 162 44" role="img" aria-label="Divishaa Couture"
+     class="{{ logo_class|default:'h-8 w-auto' }}" fill="none">
+    <title>Divishaa Couture</title>
+
+    <g transform="translate(1 8) scale(0.6)" stroke="#b8944a"
+       stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 26V11a3 3 0 0 1 3-3h37a3 3 0 0 1 3 3v23H44V17H22v9Z"/>
+        <rect x="5" y="34" width="54" height="7" rx="3.5"/>
+        <path d="M17.5 26v7M14.5 33h6"/>
+        <circle cx="50" cy="26" r="4.5"/>
+        <path d="M50 8V4"/>
+        <rect x="47.5" y="0.8" width="5" height="3.6" rx="1.2"/>
+    </g>
+
+    <text x="45" y="30" fill="currentColor"
+          font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+          font-size="24" font-weight="600"
+          textLength="112" lengthAdjust="spacingAndGlyphs">DIVISHAA</text>
+</svg>
+
+{% elif variant == 'full' %}
+{# ---------------------------------------------------- framed stacked mark #}
+<svg viewBox="0 0 300 150" role="img" aria-label="Divishaa Couture"
+     class="{{ logo_class|default:'h-32 w-auto' }}" fill="none">
+    <title>Divishaa Couture</title>
+
+    <rect x="1.5" y="1.5" width="297" height="147" rx="5"
+          stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5"/>
+
+    <g transform="translate(118 16) scale(1.05)" stroke="#b8944a"
+       stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 26V11a3 3 0 0 1 3-3h37a3 3 0 0 1 3 3v23H44V17H22v9Z"/>
+        <rect x="5" y="34" width="54" height="7" rx="3.5"/>
+        <path d="M17.5 26v7M14.5 33h6"/>
+        <circle cx="50" cy="26" r="4.5"/>
+        <path d="M50 8V4"/>
+        <rect x="47.5" y="0.8" width="5" height="3.6" rx="1.2"/>
+        <path d="M47.5 2.6C34 0.8 21 4 17.5 24" stroke-width="1.2" stroke-opacity="0.85"/>
+    </g>
+
+    <g fill="#b8944a">
+        <path d="M18 92c11-7 25-8 36-3-11-2-24-1-36 3Z"/>
+        <circle cx="15" cy="93.5" r="2"/>
+        <path d="M282 92c-11-7-25-8-36-3 11-2 24-1 36 3Z"/>
+        <circle cx="285" cy="93.5" r="2"/>
+    </g>
+
+    {% comment %} textLength pins the wordmark width so the lockup holds even
+       if the display serif has not loaded and a fallback substitutes. {% endcomment %}
+    <text x="150" y="98" text-anchor="middle" fill="currentColor"
+          font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+          font-size="42" font-weight="600"
+          textLength="180" lengthAdjust="spacingAndGlyphs">DIVISHAA</text>
+
+    <g stroke="#b8944a" stroke-width="1.2" stroke-linecap="round">
+        <path d="M55 122h30M215 122h30"/>
+    </g>
+    <text x="150" y="126" text-anchor="middle" fill="#b8944a"
+          font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+          font-size="16" font-weight="500"
+          textLength="118" lengthAdjust="spacingAndGlyphs">COUTURE</text>
+</svg>
+
+{% else %}
+{# ------------------------------------------------ compact header lockup #}
+{% comment %} h-8 on the narrowest phones: the lockup is ~4.5x as wide as it is
+   tall, so a taller default overflows a 320px header once icons are counted. {% endcomment %}
+<svg viewBox="0 0 232 52" role="img" aria-label="Divishaa Couture"
+     class="{{ logo_class|default:'h-8 w-auto sm:h-9 lg:h-10' }}" fill="none">
+    <title>Divishaa Couture</title>
+
+    <g transform="translate(2 4) scale(0.78)" stroke="#b8944a"
+       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 26V11a3 3 0 0 1 3-3h37a3 3 0 0 1 3 3v23H44V17H22v9Z"/>
+        <rect x="5" y="34" width="54" height="7" rx="3.5"/>
+        <path d="M17.5 26v7M14.5 33h6"/>
+        <circle cx="50" cy="26" r="4.5"/>
+        <path d="M50 8V4"/>
+        <rect x="47.5" y="0.8" width="5" height="3.6" rx="1.2"/>
+    </g>
+
+    <text x="60" y="26" fill="currentColor"
+          font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+          font-size="27" font-weight="600"
+          textLength="165" lengthAdjust="spacingAndGlyphs">DIVISHAA</text>
+
+    <g stroke="#b8944a" stroke-width="1" stroke-linecap="round" stroke-opacity="0.9">
+        <path d="M62 40h32M191 40h32"/>
+    </g>
+    <text x="142.5" y="43" text-anchor="middle" fill="#b8944a"
+          font-family="'Cormorant Garamond', Georgia, 'Times New Roman', serif"
+          font-size="11" font-weight="500"
+          textLength="84" lengthAdjust="spacingAndGlyphs">COUTURE</text>
+</svg>
+{% endif %}

@@ -1,0 +1,94 @@
+{% load store_extras %}
+<article class="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200/70 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-stone-300 hover:shadow-xl hover:shadow-ink/5"
+         data-product-card data-slug="{{ dress.slug }}" data-id="{{ dress.id }}">
+
+    <!-- Imagery -->
+    <div class="relative aspect-[3/4] overflow-hidden bg-sand">
+        <a href="{{ dress.get_absolute_url }}" class="block h-full w-full" aria-label="{{ dress.title }}">
+            <img src="{{ dress.display_image }}" alt="{{ dress.title }}" loading="lazy"
+                 class="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+        </a>
+
+        <!-- Badges -->
+        <div class="pointer-events-none absolute left-3 top-3 flex flex-col gap-1.5">
+            {% if dress.on_sale %}
+            <span class="rounded-full bg-brand-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+                -{{ dress.discount_percent }}%
+            </span>
+            {% endif %}
+            {% if dress.is_new_arrival %}
+            <span class="rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">New</span>
+            {% endif %}
+            {% if not dress.in_stock %}
+            <span class="rounded-full bg-stone-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">Sold out</span>
+            {% endif %}
+        </div>
+
+        <!-- Wishlist -->
+        <button type="button" data-wishlist-toggle data-dress-id="{{ dress.id }}"
+                class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm backdrop-blur transition hover:bg-white hover:text-brand-500 {% if dress.id|in_list:wishlist_ids %}is-saved text-brand-500{% endif %}"
+                aria-label="Save {{ dress.title }} to wishlist"
+                aria-pressed="{% if dress.id|in_list:wishlist_ids %}true{% else %}false{% endif %}">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="{% if dress.id|in_list:wishlist_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.8 5.6a5 5 0 00-7.1 0L12 7.3l-1.7-1.7a5 5 0 10-7.1 7.1L12 21.5l8.8-8.8a5 5 0 000-7.1z"/>
+            </svg>
+        </button>
+
+        {% comment %}
+           Touch screens have no hover, and a 2-up grid at 320px leaves ~112px
+           inside the card - not enough for both controls. So: always-visible
+           add button on small screens, full hover row from sm up.
+        {% endcomment %}
+        {% if dress.in_stock %}
+        <button type="button" data-add-to-cart data-dress-id="{{ dress.id }}" data-title="{{ dress.title }}"
+                class="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-ink text-white shadow-md transition hover:bg-brand-500 sm:hidden"
+                aria-label="Add {{ dress.title }} to bag">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+        </button>
+        {% endif %}
+
+        <!-- Hover actions (sm and up) -->
+        <div class="absolute inset-x-3 bottom-3 hidden translate-y-3 gap-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:flex">
+            <button type="button" data-quickview-open data-slug="{{ dress.slug }}"
+                    class="min-w-0 flex-1 truncate rounded-full bg-white/95 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink shadow-sm backdrop-blur transition hover:bg-white">
+                Quick view
+            </button>
+            {% if dress.in_stock %}
+            <button type="button" data-add-to-cart data-dress-id="{{ dress.id }}" data-title="{{ dress.title }}"
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-white shadow-sm transition hover:bg-brand-500"
+                    aria-label="Add {{ dress.title }} to bag">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Details -->
+    <div class="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
+        <p class="truncate text-[10px] uppercase tracking-[0.1em] text-stone-400 sm:text-[11px] sm:tracking-[0.14em]">
+            {{ dress.category.name }}
+            {% if dress.vendor %}<span class="text-stone-300">&middot;</span> {{ dress.vendor.shop_name }}{% endif %}
+        </p>
+        <h3 class="mt-1.5 font-display text-base leading-snug text-ink sm:text-lg">
+            <a href="{{ dress.get_absolute_url }}" class="transition group-hover:text-brand-600">{{ dress.title }}</a>
+        </h3>
+
+        {% if dress.review_count %}
+        <div class="mt-1.5 flex items-center gap-1">
+            {% for filled in dress.rating_stars %}
+            <svg class="h-3 w-3 {% if filled %}text-amber-400{% else %}text-stone-200{% endif %}" fill="currentColor" viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9 4.8 17.6l1-5.8L1.5 7.7l5.9-.9L10 1.5z"/></svg>
+            {% endfor %}
+            <span class="ml-1 text-[11px] text-stone-400">({{ dress.review_count }})</span>
+        </div>
+        {% endif %}
+
+        <div class="mt-auto flex items-baseline gap-2 pt-3">
+            <span class="text-base font-semibold {% if dress.on_sale %}text-brand-600{% else %}text-ink{% endif %}">
+                ${{ dress.current_price|money }}
+            </span>
+            {% if dress.on_sale %}
+            <span class="text-sm text-stone-400 line-through">${{ dress.base_price|money }}</span>
+            {% endif %}
+        </div>
+    </div>
+</article>

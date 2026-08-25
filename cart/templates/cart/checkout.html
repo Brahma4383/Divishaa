@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}Checkout | {{ site_name }}{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-sand/60">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <!-- Steps -->
+        <ol class="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.14em]">
+            <li class="flex items-center gap-2 text-stone-400">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-stone-300 text-white">1</span> Bag
+            </li>
+            <li class="h-px w-6 bg-stone-300"></li>
+            <li class="flex items-center gap-2 text-ink">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-white">2</span> Details
+            </li>
+            <li class="h-px w-6 bg-stone-300"></li>
+            <li class="flex items-center gap-2 text-stone-400">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-stone-300 text-white">3</span> Done
+            </li>
+        </ol>
+        <h1 class="mt-6 font-display text-4xl leading-none sm:text-5xl">Checkout</h1>
+    </div>
+</section>
+
+<form method="post" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" novalidate data-checkout-form>
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="mb-8 rounded-xl border border-brand-200 bg-brand-50 px-5 py-4 text-sm text-brand-700">
+        Please correct the highlighted fields below.
+    </div>
+    {% endif %}
+
+    <div class="grid gap-12 lg:grid-cols-5">
+
+        <!-- ============================================ Details -->
+        <div class="space-y-10 lg:col-span-3">
+
+            <!-- Contact -->
+            <fieldset>
+                <legend class="font-display text-2xl">Contact</legend>
+                {% if not user.is_authenticated %}
+                <p class="mt-1.5 text-xs text-stone-500">
+                    Already have an account?
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="text-brand-600 underline underline-offset-4">Sign in</a>
+                    to autofill this.
+                </p>
+                {% endif %}
+
+                <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="{{ form.first_name.id_for_label }}" class="field-label">First name</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.first_name.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.last_name.id_for_label }}" class="field-label">Last name</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.last_name.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.email.id_for_label }}" class="field-label">Email</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.email.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.phone.id_for_label }}" class="field-label">Phone</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.phone.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Shipping -->
+            <fieldset>
+                <legend class="font-display text-2xl">Shipping address</legend>
+                <div class="mt-5 space-y-5">
+                    <div>
+                        <label for="{{ form.address_line1.id_for_label }}" class="field-label">Address</label>
+                        {{ form.address_line1 }}
+                        {% if form.address_line1.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.address_line1.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.address_line2.id_for_label }}" class="field-label">Apartment, suite (optional)</label>
+                        {{ form.address_line2 }}
+                    </div>
+                    <div class="grid gap-5 sm:grid-cols-3">
+                        <div>
+                            <label for="{{ form.city.id_for_label }}" class="field-label">City</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.city.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.state.id_for_label }}" class="field-label">State</label>
+                            {{ form.state }}
+                            {% if form.state.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.state.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ form.postal_code.id_for_label }}" class="field-label">Postal code</label>
+                            {{ form.postal_code }}
+                            {% if form.postal_code.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.postal_code.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <label for="{{ form.country.id_for_label }}" class="field-label">Country</label>
+                        {{ form.country }}
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- Payment -->
+            <fieldset>
+                <legend class="font-display text-2xl">Payment</legend>
+                <p class="mt-1.5 text-xs text-stone-500">This demo store does not take real payments.</p>
+
+                <div class="mt-5 space-y-3">
+                    {% for radio in form.payment_method %}
+                    <label class="choice-card block cursor-pointer">
+                        {{ radio.tag }}
+                        <span class="flex items-center justify-between rounded-xl border border-stone-300 px-5 py-4 text-sm transition peer-checked:border-ink peer-checked:bg-white peer-checked:shadow-sm hover:border-stone-400">
+                            <span class="font-semibold">{{ radio.choice_label }}</span>
+                            <span class="flex h-4 w-4 items-center justify-center rounded-full border border-stone-300">
+                                <span class="choice-dot h-2 w-2 rounded-full bg-ink opacity-0 transition"></span>
+                            </span>
+                        </span>
+                    </label>
+                    {% endfor %}
+                    {% if form.payment_method.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.payment_method.errors.0 }}</p>{% endif %}
+                </div>
+            </fieldset>
+
+            <!-- Notes -->
+            <fieldset>
+                <legend class="font-display text-2xl">Order notes</legend>
+                <div class="mt-5">{{ form.order_notes }}</div>
+            </fieldset>
+        </div>
+
+        <!-- ============================================ Summary -->
+        <aside class="lg:col-span-2">
+            <div class="lg:sticky lg:top-28">
+                <div class="rounded-2xl border border-stone-200 bg-white p-6">
+                    <h2 class="font-display text-2xl">Your order</h2>
+
+                    <div class="mt-5 max-h-72 space-y-4 overflow-y-auto pr-1">
+                        {% for item in cart %}
+                        <div class="flex gap-3">
+                            <div class="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-sand">
+                                <img src="{{ item.dress.display_image }}" alt="{{ item.dress.title }}" class="h-full w-full object-cover">
+                                <span class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-white">{{ item.quantity }}</span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-semibold">{{ item.dress.title }}</p>
+                                {% if item.size or item.color %}
+                                <p class="mt-0.5 text-[11px] uppercase tracking-wider text-stone-400">
+                                    {{ item.color }}{% if item.size and item.color %} &middot; {% endif %}{{ item.size }}
+                                </p>
+                                {% endif %}
+                                <p class="mt-1 text-sm">${{ item.total_price|money }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <dl class="mt-6 space-y-3 border-t border-stone-200 pt-5 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-stone-500">Subtotal</dt><dd class="font-semibold">${{ cart.subtotal|money }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-stone-500">Shipping</dt>
+                            <dd class="font-semibold {% if not cart.shipping %}text-emerald-600{% endif %}">
+                                {% if cart.shipping %}${{ cart.shipping|money }}{% else %}Free{% endif %}
+                            </dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-stone-500">Tax</dt><dd class="font-semibold">${{ cart.tax|money }}</dd>
+                        </div>
+                        <div class="flex justify-between border-t border-stone-200 pt-4">
+                            <dt class="font-display text-xl">Total</dt>
+                            <dd class="font-display text-2xl">${{ cart.total|money }}</dd>
+                        </div>
+                    </dl>
+
+                    <button type="submit" class="btn-primary mt-6 w-full" data-place-order>Place order</button>
+
+                    <p class="mt-4 text-center text-[11px] leading-relaxed text-stone-400">
+                        By placing this order you agree to our
+                        <a href="{% url 'terms' %}" class="underline underline-offset-2">terms</a> and
+                        <a href="{% url 'privacy' %}" class="underline underline-offset-2">privacy policy</a>.
+                    </p>
+                </div>
+
+                <a href="{% url 'cart_detail' %}" class="mt-4 block text-center text-xs font-semibold uppercase tracking-[0.12em] text-stone-500 transition hover:text-ink">
+                    &larr; Back to bag
+                </a>
+            </div>
+        </aside>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/checkout.js' %}" defer></script>
+{% endblock %}

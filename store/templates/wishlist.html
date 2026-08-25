@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Wishlist | {{ site_name }}{% endblock %}
+{% block page_id %}wishlist{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-sand/60">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-4 py-12 sm:px-6 lg:px-8">
+        <div>
+            <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone-400">
+                <a href="{% url 'home' %}" class="transition hover:text-ink">Home</a>
+                <span>/</span><span class="text-ink">Wishlist</span>
+            </nav>
+            <h1 class="font-display text-4xl leading-none sm:text-5xl">Wishlist</h1>
+            <p class="mt-3 text-sm text-stone-500">
+                {{ dresses|length }} saved piece{{ dresses|length|pluralize }} &middot; kept in this browser
+            </p>
+        </div>
+        {% if dresses %}
+        <form action="{% url 'wishlist_clear' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn-outline">Clear wishlist</button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    {% if dresses %}
+    <div class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+        {% for dress in dresses %}
+            {% include 'store/partials/dress_card.html' with dress=dress %}
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-2xl border border-dashed border-stone-300 bg-white/60 px-6 py-24 text-center">
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sand">
+            <svg class="h-7 w-7 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.8 5.6a5 5 0 00-7.1 0L12 7.3l-1.7-1.7a5 5 0 10-7.1 7.1L12 21.5l8.8-8.8a5 5 0 000-7.1z"/></svg>
+        </div>
+        <h2 class="mt-6 font-display text-3xl">Nothing saved yet</h2>
+        <p class="mx-auto mt-3 max-w-sm text-sm text-stone-500">
+            Tap the heart on any dress to keep it here while you decide.
+        </p>
+        <a href="{% url 'shop_all' %}" class="btn-primary mt-7">Browse the collection</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

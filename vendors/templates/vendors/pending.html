@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop under review | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-2xl px-4 py-24 text-center sm:px-6 lg:px-8">
+
+    {% if vendor.is_active %}
+    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
+        <svg class="h-8 w-8 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
+        </svg>
+    </div>
+    <p class="eyebrow mt-6">Almost there</p>
+    <h1 class="mt-3 font-display text-4xl">{{ vendor.shop_name }} is under review</h1>
+    <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-stone-600">
+        A member of our team is checking your shop. Once it is approved your products
+        appear on the storefront and the full dashboard opens up. We will email
+        {{ vendor.contact_email|default:user.email }} as soon as that happens.
+    </p>
+
+    {% else %}
+    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-stone-200">
+        <svg class="h-8 w-8 text-stone-500" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8 12h8"/>
+        </svg>
+    </div>
+    <p class="eyebrow mt-6">Paused</p>
+    <h1 class="mt-3 font-display text-4xl">{{ vendor.shop_name }} is suspended</h1>
+    <p class="mx-auto mt-4 max-w-md text-sm leading-relaxed text-stone-600">
+        Your shop and its products are currently offline. Get in touch and we will
+        walk you through what needs to happen to reopen.
+    </p>
+    {% endif %}
+
+    <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <a href="{% url 'vendor_settings' %}" class="btn-primary">Finish your shop profile</a>
+        <a href="{% url 'contact' %}" class="btn-outline">Contact us</a>
+    </div>
+
+    <div class="mt-12 rounded-2xl border border-stone-200 bg-white p-6 text-left">
+        <h2 class="font-display text-xl">While you wait</h2>
+        <p class="mt-2 text-sm leading-relaxed text-stone-600">
+            Add your logo, banner and shop description now &mdash; a complete profile is
+            reviewed faster, and it is the first thing customers see when you go live.
+        </p>
+        <dl class="mt-4 grid gap-3 sm:grid-cols-3 text-sm">
+            <div>
+                <dt class="text-[11px] uppercase tracking-wider text-stone-400">Shop</dt>
+                <dd>{{ vendor.shop_name }}</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] uppercase tracking-wider text-stone-400">Applied</dt>
+                <dd>{{ vendor.joined_at|date:"j M Y" }}</dd>
+            </div>
+            <div>
+                <dt class="text-[11px] uppercase tracking-wider text-stone-400">Status</dt>
+                <dd>{{ vendor.status_label }}</dd>
+            </div>
+        </dl>
+    </div>
+</section>
+{% endblock %}

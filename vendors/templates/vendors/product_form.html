@@ -1,0 +1,259 @@
+{% extends 'vendors/_base.html' %}
+
+{% block title %}{% if is_edit %}Edit {{ dress.title }}{% else %}Add product{% endif %} | {{ vendor.shop_name }}{% endblock %}
+
+{% block dashboard %}
+
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+        <h2 class="font-display text-3xl">{% if is_edit %}Edit product{% else %}Add a product{% endif %}</h2>
+        <p class="mt-1 text-sm text-stone-500">
+            {% if is_edit %}Changes go live immediately while the product is published.
+            {% else %}Photos upload to the store's media library under your shop.{% endif %}
+        </p>
+    </div>
+    <a href="{% url 'vendor_products' %}" class="text-xs font-semibold uppercase tracking-wider text-stone-500 hover:text-ink">&larr; All products</a>
+</div>
+
+{% if form.errors or formset.non_form_errors %}
+<div class="mb-6 rounded-xl border border-brand-200 bg-brand-50 px-5 py-4 text-sm text-brand-700">
+    Please correct the highlighted fields below.
+    {% for error in formset.non_form_errors %}<p class="mt-1">{{ error }}</p>{% endfor %}
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="space-y-6" novalidate>
+    {% csrf_token %}
+
+    <!-- Basics -->
+    <div class="rounded-2xl border border-stone-200 bg-white p-6">
+        <h3 class="font-display text-2xl">Details</h3>
+        <div class="mt-5 space-y-5">
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="{{ form.title.id_for_label }}" class="field-label">Product name</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.title.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.category.id_for_label }}" class="field-label">Collection</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.category.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div>
+                <label for="{{ form.short_description.id_for_label }}" class="field-label">Short description</label>
+                {{ form.short_description }}
+                <p class="mt-1 text-[11px] text-stone-400">Shown on product cards and in quick view.</p>
+            </div>
+
+            <div>
+                <label for="{{ form.description.id_for_label }}" class="field-label">Full description</label>
+                {{ form.description }}
+                {% if form.description.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.description.errors.0 }}</p>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Pricing -->
+    <div class="rounded-2xl border border-stone-200 bg-white p-6">
+        <h3 class="font-display text-2xl">Pricing</h3>
+        <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <div>
+                <label for="{{ form.base_price.id_for_label }}" class="field-label">Regular price</label>
+                {{ form.base_price }}
+                {% if form.base_price.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.base_price.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.sale_price.id_for_label }}" class="field-label">Sale price (optional)</label>
+                {{ form.sale_price }}
+                {% if form.sale_price.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.sale_price.errors.0 }}</p>{% endif %}
+                <p class="mt-1 text-[11px] text-stone-400">Set this to put the piece in the Sale edit.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Imagery -->
+    <div class="rounded-2xl border border-stone-200 bg-white p-6">
+        <h3 class="font-display text-2xl">Photography</h3>
+        <div class="mt-5 grid gap-5 lg:grid-cols-3">
+            <div class="lg:col-span-2 space-y-5">
+                <div>
+                    <label for="{{ form.primary_image.id_for_label }}" class="field-label">Main photo</label>
+                    {{ form.primary_image }}
+                    {% if form.primary_image.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.primary_image.errors.0 }}</p>{% endif %}
+                    <p class="mt-1 text-[11px] text-stone-400">
+                        JPG, PNG, WebP or AVIF, up to 5 MB. Saved to
+                        <code class="rounded bg-sand px-1 py-0.5">media/dresses/{{ vendor.slug }}/</code>.
+                        Portrait 3:4 works best.
+                    </p>
+                </div>
+                <div>
+                    <label for="{{ form.image_url.id_for_label }}" class="field-label">Or an image URL</label>
+                    {{ form.image_url }}
+                    <p class="mt-1 text-[11px] text-stone-400">Only used when no file is uploaded.</p>
+                </div>
+            </div>
+
+            <div>
+                <span class="field-label">Current photo</span>
+                <div class="aspect-[3/4] overflow-hidden rounded-xl bg-sand">
+                    {% if dress %}
+                    <img src="{{ dress.display_image }}" alt="" data-image-preview class="h-full w-full object-cover">
+                    {% else %}
+                    <div class="flex h-full items-center justify-center text-xs text-stone-400" data-image-placeholder>
+                        <img src="" alt="" data-image-preview class="hidden h-full w-full object-cover">
+                        <span>No photo yet</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product info -->
+    <div class="rounded-2xl border border-stone-200 bg-white p-6">
+        <h3 class="font-display text-2xl">Fabric &amp; care</h3>
+        <div class="mt-5 space-y-5">
+            <div>
+                <label for="{{ form.fabric.id_for_label }}" class="field-label">Fabric</label>
+                {{ form.fabric }}
+            </div>
+            <div>
+                <label for="{{ form.care_instructions.id_for_label }}" class="field-label">Care instructions</label>
+                {{ form.care_instructions }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Variants -->
+    <div class="rounded-2xl border border-stone-200 bg-white p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h3 class="font-display text-2xl">Sizes &amp; colours</h3>
+                <p class="mt-1 text-sm text-stone-500">Each row is one size in one colour, with its own stock count.</p>
+            </div>
+            <button type="button" data-add-variant class="btn-outline !px-5 !py-2.5">Add row</button>
+        </div>
+
+        {{ formset.management_form }}
+
+        <div class="mt-5 space-y-4" data-variant-rows>
+            {% for variant_form in formset %}
+            <div class="rounded-xl border border-stone-200 p-4" data-variant-row>
+                {% for hidden in variant_form.hidden_fields %}{{ hidden }}{% endfor %}
+
+                <div class="grid gap-4 sm:grid-cols-12 sm:items-end">
+                    <div class="sm:col-span-4">
+                        <label class="field-label">Colour name</label>
+                        {{ variant_form.color_name }}
+                        {% if variant_form.color_name.errors %}<p class="mt-1 text-xs text-brand-600">{{ variant_form.color_name.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="field-label">Swatch</label>
+                        {{ variant_form.color_hex }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="field-label">Size</label>
+                        {{ variant_form.size }}
+                        {% if variant_form.size.errors %}<p class="mt-1 text-xs text-brand-600">{{ variant_form.size.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="field-label">Stock</label>
+                        {{ variant_form.stock_quantity }}
+                    </div>
+                    <div class="sm:col-span-2">
+                        {% if formset.can_delete and variant_form.instance.pk %}
+                        <label class="flex cursor-pointer items-center gap-2 pb-3 text-xs text-stone-500">
+                            {{ variant_form.DELETE }} Remove
+                        </label>
+                        {% endif %}
+                    </div>
+                    <div class="sm:col-span-12">
+                        <label class="field-label">Variant photo (optional)</label>
+                        {{ variant_form.variant_image }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Blank row template cloned by the Add row button -->
+        <template data-variant-template>
+            {{ formset.empty_form.as_p }}
+        </template>
+    </div>
+
+    <!-- Visibility -->
+    <div class="rounded-2xl border border-stone-200 bg-white p-6">
+        <h3 class="font-display text-2xl">Visibility</h3>
+        <div class="mt-5 space-y-3">
+            <label class="flex cursor-pointer items-start gap-3 text-sm text-stone-600">
+                {{ form.is_available }}
+                <span>
+                    <span class="font-semibold text-ink">Published</span> &mdash; visible on the storefront and buyable.
+                    Untick to keep it as a draft.
+                </span>
+            </label>
+            <label class="flex cursor-pointer items-start gap-3 text-sm text-stone-600">
+                {{ form.is_new_arrival }}
+                <span>
+                    <span class="font-semibold text-ink">New arrival</span> &mdash; also list it in the New In edit.
+                </span>
+            </label>
+        </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+        <button type="submit" class="btn-primary">{% if is_edit %}Save changes{% else %}Add product{% endif %}</button>
+        <a href="{% url 'vendor_products' %}" class="btn-outline">Cancel</a>
+    </div>
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* Clone a blank variant row and keep the formset management form in step. */
+(function () {
+    var addButton = document.querySelector('[data-add-variant]');
+    var rows = document.querySelector('[data-variant-rows]');
+    var totalForms = document.querySelector('#id_variants-TOTAL_FORMS');
+    if (!addButton || !rows || !totalForms) { return; }
+
+    addButton.addEventListener('click', function () {
+        var index = parseInt(totalForms.value, 10);
+        var last = rows.querySelector('[data-variant-row]:last-child');
+        if (!last) { return; }
+
+        var clone = last.cloneNode(true);
+        clone.querySelectorAll('input, select, textarea').forEach(function (field) {
+            if (field.name) { field.name = field.name.replace(/-\d+-/, '-' + index + '-'); }
+            if (field.id) { field.id = field.id.replace(/-\d+-/, '-' + index + '-'); }
+            if (field.type === 'checkbox') { field.checked = false; }
+            else if (field.type !== 'hidden') { field.value = field.type === 'color' ? '#000000' : ''; }
+            else if (field.name && field.name.endsWith('-id')) { field.value = ''; }
+        });
+        clone.querySelectorAll('[data-client-error], .text-brand-600').forEach(function (n) { n.remove(); });
+
+        rows.appendChild(clone);
+        totalForms.value = index + 1;
+    });
+
+    /* Live preview of the chosen main photo before it is uploaded. */
+    var fileInput = document.querySelector('#id_primary_image');
+    var preview = document.querySelector('[data-image-preview]');
+    if (fileInput && preview) {
+        fileInput.addEventListener('change', function () {
+            var file = fileInput.files && fileInput.files[0];
+            if (!file) { return; }
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
+            var placeholderText = document.querySelector('[data-image-placeholder] span');
+            if (placeholderText) { placeholderText.classList.add('hidden'); }
+        });
+    }
+})();
+</script>
+{% endblock %}

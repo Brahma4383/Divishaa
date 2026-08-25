@@ -1,0 +1,18 @@
+{% if dresses %}
+<div class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4" data-product-grid>
+    {% for dress in dresses %}
+        {% include 'store/partials/dress_card.html' with dress=dress %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="rounded-2xl border border-dashed border-stone-300 bg-white/60 px-6 py-20 text-center">
+    <svg class="mx-auto h-10 w-10 text-stone-300" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+    </svg>
+    <h3 class="mt-4 font-display text-2xl text-ink">Nothing matches those filters</h3>
+    <p class="mx-auto mt-2 max-w-sm text-sm text-stone-500">
+        Try widening your price range or clearing a filter or two &mdash; the rest of the collection is waiting.
+    </p>
+    <a href="{% url 'shop_all' %}" class="btn-primary mt-6">Browse everything</a>
+</div>
+{% endif %}

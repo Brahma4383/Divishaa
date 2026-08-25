@@ -1,0 +1,93 @@
+{% load store_extras %}
+{# Shared product listing: filter rail + toolbar + grid + pagination. #}
+<div class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8"
+     data-listing
+     data-endpoint="{% url 'products_api' %}"
+     data-scope="{{ listing_scope|default:'' }}">
+
+    <div class="flex flex-col gap-10 lg:flex-row">
+
+        <!-- Filter rail -->
+        <aside class="lg:w-64 lg:shrink-0">
+            <!-- Mobile trigger -->
+            <button type="button" data-open-filters
+                    class="mb-4 flex w-full items-center justify-center gap-2 rounded-full border border-stone-300 py-3 text-xs font-semibold uppercase tracking-[0.14em] lg:hidden">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></svg>
+                Filter &amp; sort
+            </button>
+
+            <div data-filter-rail
+                 class="fixed inset-y-0 left-0 z-[78] w-[86%] max-w-xs -translate-x-full overflow-y-auto bg-cream p-5 shadow-2xl transition-transform duration-300 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:translate-x-0 lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none">
+                <div class="mb-4 flex items-center justify-between lg:hidden">
+                    <span class="font-display text-xl">Filters</span>
+                    <button type="button" data-close-filters class="p-2" aria-label="Close filters">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                {% include 'partials/filter_sidebar.html' %}
+            </div>
+            <div data-filter-backdrop data-close-filters
+                 class="pointer-events-none fixed inset-0 z-[77] bg-ink/40 opacity-0 backdrop-blur-sm transition-opacity duration-300 lg:hidden"></div>
+        </aside>
+
+        <!-- Results -->
+        <section class="min-w-0 flex-1">
+
+            <!-- Toolbar -->
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
+                <p class="text-sm text-stone-500">
+                    <span data-result-count class="font-semibold text-ink">{{ total_results }}</span>
+                    piece{{ total_results|pluralize }}
+                    {% if query %}for &ldquo;<span class="text-ink">{{ query }}</span>&rdquo;{% endif %}
+                </p>
+
+                <div class="flex items-center gap-3">
+                    <label for="sort-select" class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">Sort</label>
+                    <select id="sort-select" data-sort-select
+                            class="rounded-full border border-stone-300 bg-white px-4 py-2 text-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25">
+                        {% for value, label in sort_options %}
+                        <option value="{{ value }}" {% if value == active_sort %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Active filter chips -->
+            {% if selected_categories or selected_sizes or selected_colors or min_price or max_price %}
+            <div class="mb-6 flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">Active</span>
+                {% for slug in selected_categories %}
+                <a href="?{% query_toggle 'category' slug %}" class="group inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-xs transition hover:bg-brand-50 hover:text-brand-600">
+                    {{ slug }} <span class="text-stone-400 group-hover:text-brand-500">&times;</span>
+                </a>
+                {% endfor %}
+                {% for size in selected_sizes %}
+                <a href="?{% query_toggle 'size' size %}" class="group inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-xs transition hover:bg-brand-50 hover:text-brand-600">
+                    Size {{ size }} <span class="text-stone-400 group-hover:text-brand-500">&times;</span>
+                </a>
+                {% endfor %}
+                {% for color in selected_colors %}
+                <a href="?{% query_toggle 'color' color %}" class="group inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-xs transition hover:bg-brand-50 hover:text-brand-600">
+                    {{ color }} <span class="text-stone-400 group-hover:text-brand-500">&times;</span>
+                </a>
+                {% endfor %}
+                {% if min_price or max_price %}
+                <a href="?{% query_transform min_price='' max_price='' %}" class="group inline-flex items-center gap-1.5 rounded-full bg-sand px-3 py-1.5 text-xs transition hover:bg-brand-50 hover:text-brand-600">
+                    ${{ min_price|default:0 }} &ndash; ${{ max_price|default:price_ceiling }} <span class="text-stone-400 group-hover:text-brand-500">&times;</span>
+                </a>
+                {% endif %}
+                <a href="{{ request.path }}" class="text-xs font-semibold text-brand-600 underline-offset-4 hover:underline">Clear all</a>
+            </div>
+            {% endif %}
+
+            <!-- Grid (swapped in place by shop.js) -->
+            <div data-results class="relative transition-opacity duration-200">
+                {% include 'partials/product_grid.html' %}
+            </div>
+
+            <div data-pagination-slot>
+                {% include 'partials/pagination.html' %}
+            </div>
+        </section>
+    </div>
+</div>

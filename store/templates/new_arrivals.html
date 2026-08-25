@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}New Arrivals | {{ site_name }}{% endblock %}
+{% block meta_description %}The newest dresses at {{ site_name }} - fresh cuts, fabrics and colourways, updated every week.{% endblock %}
+
+{% block content %}
+
+<section class="relative overflow-hidden border-b border-stone-200 bg-ink text-white">
+    <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&q=80&w=1600"
+         alt="" class="absolute inset-0 h-full w-full object-cover opacity-40">
+    <div class="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <p class="eyebrow !text-gold-400">Just landed</p>
+        <h1 class="mt-3 font-display text-5xl leading-none sm:text-6xl">New Arrivals</h1>
+        <p class="mt-4 max-w-lg text-sm leading-relaxed text-stone-300">
+            {{ page_subtitle }} Pieces move fast at this stage &mdash; most colourways sell through
+            within a fortnight of landing.
+        </p>
+    </div>
+</section>
+
+{% include 'partials/listing.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/shop.js' %}" defer></script>
+{% endblock %}

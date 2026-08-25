@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load store_extras %}
+
+{% block title %}My Orders | {{ site_name }}{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-sand/60">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone-400">
+            <a href="{% url 'home' %}" class="transition hover:text-ink">Home</a>
+            <span>/</span>
+            <a href="{% url 'profile' %}" class="transition hover:text-ink">Account</a>
+            <span>/</span><span class="text-ink">Orders</span>
+        </nav>
+        <h1 class="font-display text-4xl leading-none sm:text-5xl">Your orders</h1>
+    </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-8 lg:flex-row">
+        {% include 'accounts/_sidebar.html' with active_tab='orders' %}
+
+        <div class="min-w-0 flex-1 space-y-5">
+            {% for order in orders %}
+            <article class="overflow-hidden rounded-2xl border border-stone-200 bg-white">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 bg-sand/40 px-6 py-4">
+                    <div>
+                        <p class="font-display text-xl">{{ order.number }}</p>
+                        <p class="text-xs text-stone-400">
+                            Placed {{ order.created_at|date:"j M Y" }} &middot; {{ order.get_payment_method_display }}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider
+                            {% if order.status == 'delivered' %}bg-emerald-50 text-emerald-700
+                            {% elif order.status == 'shipped' %}bg-sky-50 text-sky-700
+                            {% elif order.status == 'cancelled' %}bg-stone-100 text-stone-500
+                            {% else %}bg-amber-50 text-amber-700{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                        <span class="font-display text-2xl">${{ order.total|money }}</span>
+                    </div>
+                </div>
+
+                <div class="divide-y divide-stone-100">
+                    {% for item in order.items.all %}
+                    <div class="flex items-center gap-4 px-6 py-4">
+                        <div class="h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-sand">
+                            <img src="{{ item.image_url }}" alt="{{ item.title }}" class="h-full w-full object-cover">
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-semibold">{{ item.title }}</p>
+                            {% if item.size or item.color %}
+                            <p class="mt-0.5 text-[11px] uppercase tracking-wider text-stone-400">
+                                {{ item.color }}{% if item.size and item.color %} &middot; {% endif %}{{ item.size }}
+                            </p>
+                            {% endif %}
+                            <p class="mt-1 text-xs text-stone-500">Qty {{ item.quantity }}</p>
+                        </div>
+                        <p class="text-sm font-semibold">${{ item.total_price|money }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 px-6 py-4">
+                    <p class="text-xs text-stone-500">Shipping to {{ order.city }}, {{ order.state }}</p>
+                    <a href="{% url 'account_order_detail' order.number %}" class="btn-outline !px-5 !py-2.5">View details</a>
+                </div>
+            </article>
+            {% empty %}
+            <div class="rounded-2xl border border-dashed border-stone-300 bg-white/60 px-6 py-20 text-center">
+                <h2 class="font-display text-2xl">No orders yet</h2>
+                <p class="mx-auto mt-2 max-w-sm text-sm text-stone-500">
+                    When you place an order it will appear here with tracking and return options.
+                </p>
+                <a href="{% url 'shop_all' %}" class="btn-primary mt-6">Browse the collection</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

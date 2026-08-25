@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="mx-auto grid max-w-6xl gap-0 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+
+    <div class="mx-auto w-full max-w-md lg:mx-0">
+        <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone-400">
+            <a href="{% url 'home' %}" class="transition hover:text-ink">Home</a>
+            <span>/</span><span class="text-ink">Register</span>
+        </nav>
+
+        <h1 class="font-display text-4xl leading-none">Create your account</h1>
+        <p class="mt-3 text-sm text-stone-500">It takes about thirty seconds and makes checkout much faster.</p>
+
+        <form method="post" class="mt-8 space-y-5" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.GET.next }}">
+
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="{{ form.first_name.id_for_label }}" class="field-label">First name</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.first_name.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.last_name.id_for_label }}" class="field-label">Last name</label>
+                    {{ form.last_name }}
+                </div>
+            </div>
+
+            <div>
+                <label for="{{ form.username.id_for_label }}" class="field-label">Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.username.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.email.id_for_label }}" class="field-label">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.email.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between">
+                    <label for="{{ form.password1.id_for_label }}" class="field-label">Password</label>
+                    <button type="button" data-toggle-password="{{ form.password1.id_for_label }}"
+                            class="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-400 transition hover:text-ink">Show</button>
+                </div>
+                {{ form.password1 }}
+                <!-- Live strength meter from main.js -->
+                <div class="mt-2 h-1 overflow-hidden rounded-full bg-stone-200">
+                    <div data-password-strength-for="{{ form.password1.id_for_label }}"
+                         class="h-full w-0 rounded-full bg-brand-500 transition-all duration-300"></div>
+                </div>
+                {% if form.password1.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.password1.errors.0 }}</p>{% endif %}
+                <p class="mt-1.5 text-[11px] leading-relaxed text-stone-400">
+                    At least 8 characters, not entirely numeric, and not a common password.
+                </p>
+            </div>
+
+            <div>
+                <label for="{{ form.password2.id_for_label }}" class="field-label">Confirm password</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}<p class="mt-1 text-xs text-brand-600">{{ form.password2.errors.0 }}</p>{% endif %}
+            </div>
+
+            <label class="flex cursor-pointer items-start gap-2.5 text-sm text-stone-600">
+                {{ form.newsletter_opt_in }}
+                <span>{{ form.newsletter_opt_in.label }}</span>
+            </label>
+
+            <button type="submit" class="btn-primary w-full">Create account</button>
+
+            <p class="text-center text-[11px] leading-relaxed text-stone-400">
+                By creating an account you agree to our
+                <a href="{% url 'terms' %}" class="underline underline-offset-2">terms</a> and
+                <a href="{% url 'privacy' %}" class="underline underline-offset-2">privacy policy</a>.
+            </p>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-stone-500">
+            Already have an account?
+            <a href="{% url 'login' %}" class="font-semibold text-brand-600 underline-offset-4 hover:underline">Sign in</a>
+        </p>
+    </div>
+
+    <div class="relative mt-12 hidden overflow-hidden rounded-2xl bg-ink lg:mt-0 lg:block">
+        <img src="https://images.unsplash.com/photo-1594552072238-b8a33785b261?auto=format&fit=crop&q=80&w=900"
+             alt="" class="h-full w-full object-cover opacity-70">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent"></div>
+        <div class="absolute inset-x-8 bottom-8 text-white">
+            <p class="font-display text-3xl">Join {{ site_name }}</p>
+            <p class="mt-2 max-w-xs text-sm text-stone-300">
+                15% off your first order when you sign up for our emails.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

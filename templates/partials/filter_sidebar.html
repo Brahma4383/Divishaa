@@ -1,0 +1,107 @@
+{% load store_extras %}
+<form method="get" data-filter-form class="space-y-7">
+
+    <!-- Preserve the free-text search while filtering -->
+    {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+    {% if request.GET.type %}<input type="hidden" name="type" value="{{ request.GET.type }}">{% endif %}
+    <input type="hidden" name="sort" value="{{ active_sort }}" data-sort-mirror>
+
+    <div class="flex items-center justify-between border-b border-stone-200 pb-4">
+        <h2 class="font-display text-2xl">Filters</h2>
+        <a href="{{ request.path }}" class="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-600 transition hover:text-brand-700">
+            Clear all
+        </a>
+    </div>
+
+    <!-- Categories -->
+    <fieldset data-filter-group>
+        <legend class="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Collection</legend>
+        <div class="space-y-2">
+            {% for category in all_categories %}
+            <label class="flex cursor-pointer items-center justify-between gap-2 text-sm text-stone-600 transition hover:text-ink">
+                <span class="flex items-center gap-2.5">
+                    <input type="checkbox" name="category" value="{{ category.slug }}"
+                           {% if category.slug in selected_categories %}checked{% endif %}
+                           class="h-4 w-4 rounded border-stone-300 text-brand-500 focus:ring-brand-500/40">
+                    {{ category.name }}
+                </span>
+                <span class="text-[11px] text-stone-400">{{ category.total }}</span>
+            </label>
+            {% empty %}
+            <p class="text-sm text-stone-400">No collections yet.</p>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <!-- Sizes -->
+    <fieldset data-filter-group class="border-t border-stone-200 pt-6">
+        <legend class="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Size</legend>
+        <div class="grid grid-cols-5 gap-2">
+            {% for code, label in all_sizes %}
+            <label class="cursor-pointer">
+                <input type="checkbox" name="size" value="{{ code }}" class="peer sr-only"
+                       {% if code in selected_sizes %}checked{% endif %}>
+                <span class="flex h-10 items-center justify-center rounded-lg border border-stone-200 text-xs font-semibold transition peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white hover:border-stone-400"
+                      title="{{ label }}">{{ code }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <!-- Colours -->
+    {% if all_colors %}
+    <fieldset data-filter-group class="border-t border-stone-200 pt-6">
+        <legend class="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Colour</legend>
+        <div class="flex flex-wrap gap-2.5">
+            {% for color in all_colors %}
+            <label class="cursor-pointer" title="{{ color.color_name }}">
+                <input type="checkbox" name="color" value="{{ color.color_name }}" class="peer sr-only"
+                       {% if color.color_name in selected_colors %}checked{% endif %}>
+                <span class="block h-8 w-8 rounded-full border border-stone-300 ring-2 ring-transparent ring-offset-2 transition peer-checked:ring-ink"
+                      style="background-color: {{ color.color_hex }};"></span>
+                <span class="sr-only">{{ color.color_name }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </fieldset>
+    {% endif %}
+
+    <!-- Price -->
+    <fieldset data-filter-group class="border-t border-stone-200 pt-6">
+        <legend class="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Price</legend>
+        <div class="flex items-center gap-2">
+            <input type="number" name="min_price" value="{{ min_price }}" min="0" placeholder="{{ price_floor }}"
+                   class="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25">
+            <span class="text-xs text-stone-400">to</span>
+            <input type="number" name="max_price" value="{{ max_price }}" min="0" placeholder="{{ price_ceiling }}"
+                   class="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25">
+        </div>
+        <!-- Unnamed on purpose: it drives the max_price box rather than posting itself. -->
+        <input type="range" data-price-slider
+               min="{{ price_floor }}" max="{{ price_ceiling }}" value="{{ max_price|default:price_ceiling }}"
+               class="mt-4 w-full accent-brand-500">
+        <p class="mt-1 text-[11px] text-stone-400">
+            Up to <span data-price-slider-output>${{ max_price|default:price_ceiling }}</span>
+        </p>
+    </fieldset>
+
+    <!-- Quick toggles -->
+    <fieldset data-filter-group class="space-y-2 border-t border-stone-200 pt-6">
+        <legend class="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">Show only</legend>
+        <label class="flex cursor-pointer items-center gap-2.5 text-sm text-stone-600 hover:text-ink">
+            <input type="checkbox" name="on_sale" value="1" {% if request.GET.on_sale %}checked{% endif %}
+                   class="h-4 w-4 rounded border-stone-300 text-brand-500 focus:ring-brand-500/40">
+            On sale
+        </label>
+        <label class="flex cursor-pointer items-center gap-2.5 text-sm text-stone-600 hover:text-ink">
+            <input type="checkbox" name="new" value="1" {% if request.GET.new %}checked{% endif %}
+                   class="h-4 w-4 rounded border-stone-300 text-brand-500 focus:ring-brand-500/40">
+            New arrivals
+        </label>
+    </fieldset>
+
+    <!-- Fallback for visitors without JavaScript -->
+    <noscript>
+        <button type="submit" class="btn-primary w-full">Apply filters</button>
+    </noscript>
+</form>

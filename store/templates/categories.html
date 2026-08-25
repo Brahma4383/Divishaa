@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Collections | {{ site_name }}{% endblock %}
+{% block meta_description %}Every {{ site_name }} collection - evening, summer, casual, workwear, party and bridal.{% endblock %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-sand/60">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-stone-400">
+            <a href="{% url 'home' %}" class="transition hover:text-ink">Home</a>
+            <span>/</span><span class="text-ink">Collections</span>
+        </nav>
+        <h1 class="font-display text-4xl leading-none sm:text-5xl">Collections</h1>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-stone-500">
+            Six edits, each built around one way of wearing a dress. Start where your week is
+            heaviest &mdash; the office, the party, or the long weekend.
+        </p>
+    </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {% for category in categories %}
+        <article data-reveal class="group overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5">
+            <a href="{{ category.get_absolute_url }}" class="relative block h-64 overflow-hidden bg-sand">
+                <img src="{{ category.display_image }}" alt="{{ category.name }}" loading="lazy"
+                     class="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+                <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent"></div>
+                <div class="absolute inset-x-6 bottom-5 text-white">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-300">
+                        {{ category.total }} piece{{ category.total|pluralize }}
+                    </p>
+                    <h2 class="mt-1 font-display text-2xl">{{ category.name }}</h2>
+                </div>
+            </a>
+
+            <div class="p-6">
+                <p class="text-sm leading-relaxed text-stone-500">{{ category.description|default:"A curated edit from the collection." }}</p>
+
+                {% if category.preview_dresses %}
+                <div class="mt-5 flex -space-x-3">
+                    {% for dress in category.preview_dresses %}
+                    <a href="{{ dress.get_absolute_url }}" title="{{ dress.title }}"
+                       class="h-12 w-10 overflow-hidden rounded-lg border-2 border-white shadow-sm transition hover:-translate-y-1">
+                        <img src="{{ dress.display_image }}" alt="{{ dress.title }}" loading="lazy" class="h-full w-full object-cover">
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <a href="{{ category.get_absolute_url }}"
+                   class="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-brand-600 transition hover:text-brand-700">
+                    Explore {{ category.name }}
+                    <span class="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+                </a>
+            </div>
+        </article>
+        {% empty %}
+        <p class="col-span-full rounded-2xl border border-dashed border-stone-300 px-6 py-20 text-center text-sm text-stone-500">
+            No collections yet. Run <code class="rounded bg-sand px-1.5 py-0.5">python manage.py seed_store</code> to load the demo catalogue.
+        </p>
+        {% endfor %}
+
+        <!-- Sale promo card -->
+        <article class="flex flex-col justify-between rounded-2xl bg-gradient-to-br from-brand-600 to-ink p-8 text-white">
+            <div>
+                <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em]">Outlet</span>
+                <h2 class="mt-4 font-display text-3xl">Season Sale</h2>
+                <p class="mt-3 text-sm leading-relaxed text-white/80">
+                    Up to 40% off end-of-run pieces. Final sizes, no restock.
+                </p>
+            </div>
+            <a href="{% url 'sale' %}" class="btn mt-8 bg-white text-ink hover:bg-brand-500 hover:text-white">Shop the sale</a>
+        </article>
+    </div>
+</section>
+{% endblock %}

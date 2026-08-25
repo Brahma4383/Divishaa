@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load store_extras %}
+
+{% block title %}{{ vendor.shop_name }} | {{ site_name }}{% endblock %}
+{% block meta_description %}{{ vendor.tagline|default:vendor.shop_name }} - shop this boutique on {{ site_name }}.{% endblock %}
+
+{% block content %}
+
+<!-- Shop header -->
+<section class="relative overflow-hidden border-b border-stone-200 bg-ink text-white">
+    {% if vendor.banner %}
+    <img src="{{ vendor.banner.url }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-40">
+    {% else %}
+    <img src="{{ vendor.display_logo }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-25 blur-sm">
+    {% endif %}
+    <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/30"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-white/60">
+            <a href="{% url 'home' %}" class="transition hover:text-white">Home</a>
+            <span>/</span>
+            <a href="{% url 'boutiques' %}" class="transition hover:text-white">Boutiques</a>
+            <span>/</span><span class="text-white">{{ vendor.shop_name }}</span>
+        </nav>
+
+        <div class="flex flex-wrap items-end gap-6">
+            <img src="{{ vendor.display_logo }}" alt="{{ vendor.shop_name }}"
+                 class="h-24 w-24 rounded-2xl border border-white/20 object-cover shadow-xl">
+            <div class="min-w-0 flex-1">
+                <h1 class="font-display text-4xl leading-none sm:text-5xl">{{ vendor.shop_name }}</h1>
+                {% if vendor.tagline %}
+                <p class="mt-2 text-sm text-stone-300">{{ vendor.tagline }}</p>
+                {% endif %}
+                <p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.14em] text-white/60">
+                    <span>{{ total_results }} piece{{ total_results|pluralize }}</span>
+                    {% if vendor.city %}<span>&middot;</span><span>{{ vendor.city }}{% if vendor.country %}, {{ vendor.country }}{% endif %}</span>{% endif %}
+                    <span>&middot;</span><span>Selling since {{ vendor.joined_at|date:"Y" }}</span>
+                </p>
+            </div>
+        </div>
+
+        {% if vendor.description %}
+        <p class="mt-8 max-w-2xl text-sm leading-relaxed text-stone-300">{{ vendor.description }}</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Products -->
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
+        <p class="text-sm text-stone-500">
+            <span class="font-semibold text-ink">{{ total_results }}</span> piece{{ total_results|pluralize }} from this shop
+        </p>
+        <form method="get" class="flex items-center gap-3">
+            <label for="sort" class="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">Sort</label>
+            <select id="sort" name="sort" onchange="this.form.submit()"
+                    class="rounded-full border border-stone-300 bg-white px-4 py-2 text-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/25">
+                <option value="" {% if not active_sort %}selected{% endif %}>Newest</option>
+                <option value="price_low" {% if active_sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+                <option value="price_high" {% if active_sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+                <option value="name" {% if active_sort == 'name' %}selected{% endif %}>Alphabetical</option>
+            </select>
+        </form>
+    </div>
+
+    {% include 'partials/product_grid.html' %}
+    {% include 'partials/pagination.html' %}
+
+    <!-- Shop contact -->
+    <div class="mt-16 rounded-2xl bg-sand p-8 text-center">
+        <h2 class="font-display text-2xl">Questions for {{ vendor.shop_name }}?</h2>
+        <p class="mx-auto mt-2 max-w-md text-sm text-stone-600">
+            Ask about fit, fabric or a custom order and we will put you in touch with the shop.
+        </p>
+        <a href="{% url 'contact' %}?shop={{ vendor.slug }}" class="btn-primary mt-6">Get in touch</a>
+    </div>
+</section>
+
+{% endblock %}

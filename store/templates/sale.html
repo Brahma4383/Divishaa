@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sale | {{ site_name }}{% endblock %}
+{% block meta_description %}End-of-season dresses at reduced prices. Limited stock, final sizes.{% endblock %}
+
+{% block content %}
+
+<!-- Sale hero with a live countdown -->
+<section class="border-b border-stone-200 bg-gradient-to-br from-brand-600 via-brand-500 to-ink text-white">
+    <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-end lg:px-8">
+        <div>
+            <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] backdrop-blur">
+                Limited time
+            </span>
+            <h1 class="mt-4 font-display text-5xl leading-none sm:text-6xl">Season Sale</h1>
+            <p class="mt-4 max-w-lg text-sm leading-relaxed text-white/80">
+                {{ total_results }} piece{{ total_results|pluralize }} reduced. Once a size is gone it is
+                gone &mdash; these are the last of each production run.
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur" data-countdown data-hours="24">
+            <p class="mb-3 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-white/70">Sale ends in</p>
+            <div class="flex items-center gap-3 text-center">
+                <div>
+                    <span class="block font-display text-4xl" data-countdown-hours>24</span>
+                    <span class="text-[10px] uppercase tracking-[0.14em] text-white/60">Hours</span>
+                </div>
+                <span class="pb-4 font-display text-3xl">:</span>
+                <div>
+                    <span class="block font-display text-4xl" data-countdown-minutes>00</span>
+                    <span class="text-[10px] uppercase tracking-[0.14em] text-white/60">Mins</span>
+                </div>
+                <span class="pb-4 font-display text-3xl">:</span>
+                <div>
+                    <span class="block font-display text-4xl" data-countdown-seconds>00</span>
+                    <span class="text-[10px] uppercase tracking-[0.14em] text-white/60">Secs</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'partials/listing.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/shop.js' %}" defer></script>
+{% endblock %}

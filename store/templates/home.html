@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load static store_extras %}
+
+{% block title %}{{ site_name }} | Dresses for every occasion{% endblock %}
+{% block meta_description %}{{ site_tagline }} Shop evening gowns, summer dresses, workwear and bridal at {{ site_name }}.{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================== Hero -->
+<section class="relative overflow-hidden bg-ink text-white">
+    <div class="absolute inset-0">
+        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1800"
+             alt="" class="h-full w-full object-cover object-center opacity-50">
+        <div class="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-ink/20"></div>
+    </div>
+
+    <div class="relative mx-auto flex min-h-[70vh] max-w-7xl flex-col justify-center px-4 py-24 sm:px-6 lg:px-8">
+        <div class="max-w-xl" data-reveal>
+            <p class="eyebrow !text-gold-400">Autumn / Winter 2026</p>
+            <h1 class="mt-4 font-display text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
+                The dress you<br>reach for first
+            </h1>
+            <p class="mt-6 max-w-md text-base leading-relaxed text-stone-300">
+                Considered silhouettes cut from silk, linen and wool &mdash; made in small batches,
+                finished by hand, designed to outlast the season.
+            </p>
+            <div class="mt-9 flex flex-wrap gap-3">
+                <a href="{% url 'shop_all' %}" class="btn bg-white text-ink hover:bg-brand-500 hover:text-white">Shop the collection</a>
+                <a href="{% url 'new_arrivals' %}" class="btn border border-white/30 text-white hover:border-white hover:bg-white hover:text-ink">New arrivals</a>
+            </div>
+
+            <dl class="mt-14 grid max-w-md grid-cols-3 gap-6 border-t border-white/15 pt-8">
+                <div>
+                    <dt class="font-display text-3xl">{{ featured_dresses|length|default:"18" }}+</dt>
+                    <dd class="mt-1 text-[11px] uppercase tracking-[0.14em] text-stone-400">Styles</dd>
+                </div>
+                <div>
+                    <dt class="font-display text-3xl">48h</dt>
+                    <dd class="mt-1 text-[11px] uppercase tracking-[0.14em] text-stone-400">Dispatch</dd>
+                </div>
+                <div>
+                    <dt class="font-display text-3xl">30d</dt>
+                    <dd class="mt-1 text-[11px] uppercase tracking-[0.14em] text-stone-400">Free returns</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+</section>
+
+<!-- ====================================================== Trust marquee -->
+<section class="border-b border-stone-200 bg-white">
+    <div class="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-stone-200 sm:grid-cols-4">
+        <div class="flex items-center gap-3 bg-white px-5 py-6">
+            <svg class="h-6 w-6 shrink-0 text-brand-500" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+            <div>
+                <p class="text-xs font-semibold">Free shipping</p>
+                <p class="text-[11px] text-stone-500">On orders over ${{ free_shipping_threshold }}</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 bg-white px-5 py-6">
+            <svg class="h-6 w-6 shrink-0 text-brand-500" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1116 0M4 12l-1.5-2M4 12l2-1.5"/><path stroke-linecap="round" d="M12 8v4l3 2"/></svg>
+            <div>
+                <p class="text-xs font-semibold">30-day returns</p>
+                <p class="text-[11px] text-stone-500">No questions asked</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 bg-white px-5 py-6">
+            <svg class="h-6 w-6 shrink-0 text-brand-500" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path stroke-linecap="round" d="M9.5 12l1.8 1.8L15 10"/></svg>
+            <div>
+                <p class="text-xs font-semibold">Secure checkout</p>
+                <p class="text-[11px] text-stone-500">Card, UPI or cash</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 bg-white px-5 py-6">
+            <svg class="h-6 w-6 shrink-0 text-brand-500" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v4M8 5l1.5 3M16 5l-1.5 3M5 11h14l-1.5 9h-11z"/></svg>
+            <div>
+                <p class="text-xs font-semibold">Made in small batches</p>
+                <p class="text-[11px] text-stone-500">Never mass produced</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================================= Collections -->
+<section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+        <div>
+            <p class="eyebrow">Browse</p>
+            <h2 class="section-title mt-2">Shop by collection</h2>
+        </div>
+        <a href="{% url 'categories' %}" class="link-underline text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 hover:text-ink">
+            All collections &rarr;
+        </a>
+    </div>
+
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {% for category in categories %}
+        <a href="{{ category.get_absolute_url }}" data-reveal
+           class="group relative block h-72 overflow-hidden rounded-2xl bg-sand sm:h-80">
+            <img src="{{ category.display_image }}" alt="{{ category.name }}" loading="lazy"
+                 class="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent"></div>
+            <div class="absolute inset-x-6 bottom-6 text-white">
+                <p class="text-[11px] uppercase tracking-[0.18em] text-white/70">{{ category.total }} piece{{ category.total|pluralize }}</p>
+                <h3 class="mt-1 font-display text-2xl">{{ category.name }}</h3>
+                <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] opacity-0 transition-all duration-300 group-hover:opacity-100">
+                    Explore <span class="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+                </span>
+            </div>
+        </a>
+        {% empty %}
+        <p class="col-span-full rounded-2xl border border-dashed border-stone-300 px-6 py-16 text-center text-sm text-stone-500">
+            No collections yet. Run <code class="rounded bg-sand px-1.5 py-0.5">python manage.py seed_store</code> to load the demo catalogue.
+        </p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ========================================================== Featured -->
+<section class="bg-white py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+            <div>
+                <p class="eyebrow">Editor's picks</p>
+                <h2 class="section-title mt-2">Trending this week</h2>
+            </div>
+            <a href="{% url 'shop_all' %}" class="link-underline text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 hover:text-ink">
+                View all &rarr;
+            </a>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {% for dress in featured_dresses %}
+                {% include 'store/partials/dress_card.html' with dress=dress %}
+            {% empty %}
+            <p class="col-span-full rounded-2xl border border-dashed border-stone-300 px-6 py-16 text-center text-sm text-stone-500">
+                No products yet &mdash; add some in the <a href="{% url 'admin:index' %}" class="text-brand-600 underline">admin</a>.
+            </p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================= Story -->
+<section class="relative overflow-hidden bg-sand py-20">
+    <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div class="grid grid-cols-2 gap-4" data-reveal>
+            <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&q=80&w=700"
+                 alt="Atelier detail" loading="lazy" class="h-72 w-full rounded-2xl object-cover sm:h-96">
+            <img src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&q=80&w=700"
+                 alt="Fabric detail" loading="lazy" class="mt-8 h-72 w-full rounded-2xl object-cover sm:h-96">
+        </div>
+        <div data-reveal>
+            <p class="eyebrow">Our approach</p>
+            <h2 class="section-title mt-2">Fewer dresses, cut properly</h2>
+            <p class="mt-5 text-sm leading-relaxed text-stone-600">
+                Every {{ site_name }} piece starts as a single toile draped on a live fit model. We grade
+                across five sizes, test the drape in the actual fabric, and only then cut a run &mdash;
+                usually no more than sixty pieces per colourway.
+            </p>
+            <p class="mt-4 text-sm leading-relaxed text-stone-600">
+                It means we sell out. It also means the dress you receive has been checked by a person
+                who knows exactly how it should hang.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <a href="{% url 'about' %}" class="btn-outline">Read our story</a>
+                <a href="{% url 'size_guide' %}" class="btn-ghost">Size guide</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================== Sale -->
+{% if sale_dresses %}
+<section class="bg-white py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+            <div>
+                <p class="eyebrow">Limited time</p>
+                <h2 class="section-title mt-2">On sale now</h2>
+            </div>
+            <!-- Live countdown driven by main.js -->
+            <div class="flex items-center gap-2" data-countdown data-hours="12">
+                <span class="text-[11px] uppercase tracking-[0.14em] text-stone-400">Ends in</span>
+                <div class="flex items-center gap-1.5 font-display text-2xl">
+                    <span class="rounded-lg bg-ink px-2.5 py-1 text-lg text-white" data-countdown-hours>12</span>:
+                    <span class="rounded-lg bg-ink px-2.5 py-1 text-lg text-white" data-countdown-minutes>00</span>:
+                    <span class="rounded-lg bg-ink px-2.5 py-1 text-lg text-white" data-countdown-seconds>00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {% for dress in sale_dresses %}
+                {% include 'store/partials/dress_card.html' with dress=dress %}
+            {% endfor %}
+        </div>
+
+        <div class="mt-10 text-center">
+            <a href="{% url 'sale' %}" class="btn-primary">Shop all sale</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ====================================================== New arrivals -->
+{% if new_arrivals %}
+<section class="border-t border-stone-200 bg-cream py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
+            <div>
+                <p class="eyebrow">Just landed</p>
+                <h2 class="section-title mt-2">New arrivals</h2>
+            </div>
+            <a href="{% url 'new_arrivals' %}" class="link-underline text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 hover:text-ink">
+                See everything new &rarr;
+            </a>
+        </div>
+        <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {% for dress in new_arrivals %}
+                {% include 'store/partials/dress_card.html' with dress=dress %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- =========================================================== Reviews -->
+<section class="bg-ink py-20 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center" data-reveal>
+            <p class="eyebrow !text-gold-400">Loved by</p>
+            <h2 class="mt-2 font-display text-3xl sm:text-4xl">What customers say</h2>
+        </div>
+
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+            <figure class="rounded-2xl border border-white/10 bg-white/5 p-7" data-reveal>
+                <div class="flex gap-0.5 text-amber-400">
+                    {% for i in "12345" %}<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9 4.8 17.6l1-5.8L1.5 7.7l5.9-.9L10 1.5z"/></svg>{% endfor %}
+                </div>
+                <blockquote class="mt-4 text-sm leading-relaxed text-stone-300">
+                    &ldquo;The silk slip is the best thing in my wardrobe. It reads expensive, and it has
+                    survived a wedding, two dinners and a long-haul flight.&rdquo;
+                </blockquote>
+                <figcaption class="mt-5 text-xs uppercase tracking-[0.14em] text-stone-500">Priya M. &middot; Verified buyer</figcaption>
+            </figure>
+            <figure class="rounded-2xl border border-white/10 bg-white/5 p-7" data-reveal>
+                <div class="flex gap-0.5 text-amber-400">
+                    {% for i in "12345" %}<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9 4.8 17.6l1-5.8L1.5 7.7l5.9-.9L10 1.5z"/></svg>{% endfor %}
+                </div>
+                <blockquote class="mt-4 text-sm leading-relaxed text-stone-300">
+                    &ldquo;I am between sizes and the guide was exactly right. Ordered a medium, no
+                    alterations needed, which never happens to me.&rdquo;
+                </blockquote>
+                <figcaption class="mt-5 text-xs uppercase tracking-[0.14em] text-stone-500">Anita R. &middot; Verified buyer</figcaption>
+            </figure>
+            <figure class="rounded-2xl border border-white/10 bg-white/5 p-7" data-reveal>
+                <div class="flex gap-0.5 text-amber-400">
+                    {% for i in "12345" %}<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9 4.8 17.6l1-5.8L1.5 7.7l5.9-.9L10 1.5z"/></svg>{% endfor %}
+                </div>
+                <blockquote class="mt-4 text-sm leading-relaxed text-stone-300">
+                    &ldquo;Ordered Tuesday, wore it Friday. The packaging alone made it feel like a gift
+                    to myself. Already back for the linen midi.&rdquo;
+                </blockquote>
+                <figcaption class="mt-5 text-xs uppercase tracking-[0.14em] text-stone-500">Meera S. &middot; Verified buyer</figcaption>
+            </figure>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

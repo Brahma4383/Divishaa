@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% comment %}
+Shell for every vendor dashboard page: header strip + sidebar + content block.
+Pages set `active_tab` and fill {% block dashboard %}.
+{% endcomment %}
+
+{% block content %}
+
+<section class="border-b border-stone-200 bg-ink text-white">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-6 lg:px-8">
+        <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+            <img src="{{ vendor.display_logo }}" alt=""
+                 class="h-11 w-11 shrink-0 rounded-full border border-white/20 object-cover sm:h-14 sm:w-14">
+            <div class="min-w-0">
+                <p class="text-[11px] uppercase tracking-[0.18em] text-gold-400">Vendor dashboard</p>
+                <h1 class="truncate font-display text-2xl leading-tight sm:text-3xl">{{ vendor.shop_name }}</h1>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider
+                {% if vendor.is_live %}bg-emerald-500/15 text-emerald-300
+                {% elif not vendor.is_active %}bg-white/10 text-stone-300
+                {% else %}bg-amber-500/15 text-amber-300{% endif %}">
+                {{ vendor.status_label }}
+            </span>
+            {% if vendor.is_live %}
+            <a href="{{ vendor.get_absolute_url }}"
+               class="rounded-full border border-white/25 px-4 py-2 text-xs font-semibold uppercase tracking-wider transition hover:bg-white hover:text-ink">
+                View shop
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-3 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <div class="flex flex-col gap-8 lg:flex-row">
+
+        <!-- Sidebar -->
+        <aside class="lg:w-56 lg:shrink-0">
+            <nav class="flex gap-2 overflow-x-auto rounded-2xl border border-stone-200 bg-white p-2 text-sm lg:flex-col lg:overflow-visible">
+                <a href="{% url 'vendor_dashboard' %}"
+                   class="whitespace-nowrap rounded-lg px-3 py-2 transition {% if active_tab == 'dashboard' %}bg-ink text-white{% else %}text-stone-600 hover:bg-sand{% endif %}">
+                    Overview
+                </a>
+                <a href="{% url 'vendor_products' %}"
+                   class="whitespace-nowrap rounded-lg px-3 py-2 transition {% if active_tab == 'products' %}bg-ink text-white{% else %}text-stone-600 hover:bg-sand{% endif %}">
+                    Products
+                </a>
+                <a href="{% url 'vendor_orders' %}"
+                   class="whitespace-nowrap rounded-lg px-3 py-2 transition {% if active_tab == 'orders' %}bg-ink text-white{% else %}text-stone-600 hover:bg-sand{% endif %}">
+                    Orders
+                </a>
+                <a href="{% url 'vendor_settings' %}"
+                   class="whitespace-nowrap rounded-lg px-3 py-2 transition {% if active_tab == 'settings' %}bg-ink text-white{% else %}text-stone-600 hover:bg-sand{% endif %}">
+                    Shop settings
+                </a>
+                <span class="hidden border-t border-stone-100 lg:block"></span>
+                <a href="{% url 'profile' %}"
+                   class="whitespace-nowrap rounded-lg px-3 py-2 text-stone-500 transition hover:bg-sand">
+                    My account
+                </a>
+            </nav>
+
+            {% if active_tab == 'products' %}
+            <a href="{% url 'vendor_product_create' %}" class="btn-primary mt-4 hidden w-full lg:inline-flex">Add product</a>
+            {% endif %}
+        </aside>
+
+        <!-- Content -->
+        <div class="min-w-0 flex-1">
+            {% block dashboard %}{% endblock %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

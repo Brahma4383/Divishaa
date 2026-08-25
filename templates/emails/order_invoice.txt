@@ -1,0 +1,35 @@
+{% load store_extras %}{{ site_name }} - Bill for order {{ order.number }}
+==================================================
+
+Hi {{ order.first_name }},
+
+Thank you for your order. It is confirmed - here is your bill.
+
+Order number: {{ order.number }}
+Placed:       {{ order.created_at|date:"j M Y, H:i" }}
+Payment:      {{ order.get_payment_method_display }}
+
+Items
+--------------------------------------------------
+{% for item in items %}  {{ item.quantity }} x {{ item.title }}{% if item.size or item.color %} ({% if item.color %}{{ item.color }}{% endif %}{% if item.size and item.color %} / {% endif %}{% if item.size %}{{ item.size }}{% endif %}){% endif %} - ${{ item.total_price|money }}
+{% endfor %}--------------------------------------------------
+
+Subtotal: ${{ order.subtotal|money }}
+Shipping: {% if order.shipping_cost %}${{ order.shipping_cost|money }}{% else %}Free{% endif %}
+Tax:      ${{ order.tax|money }}
+TOTAL:    ${{ order.total|money }}
+
+{% if order.payment_method == 'cod' %}Amount due on delivery: ${{ order.total|money }}{% else %}Payment received - nothing more to pay.{% endif %}
+
+Shipping to
+--------------------------------------------------
+{{ order.full_name }}
+{{ order.address_line1 }}{% if order.address_line2 %}
+{{ order.address_line2 }}{% endif %}
+{{ order.city }}, {{ order.state }} {{ order.postal_code }}
+{{ order.country }}
+{{ order.phone }}
+
+We will email tracking as soon as your order leaves the studio.
+
+{{ site_name }}
